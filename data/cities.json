@@ -1,0 +1,17 @@
+[
+  {"name": "Delhi", "country": "India", "latitude_deg": 28.6139, "longitude_deg": 77.2090, "altitude_m": 216, "utc_offset_hours": 5.5},
+  {"name": "Mumbai", "country": "India", "latitude_deg": 19.0760, "longitude_deg": 72.8777, "altitude_m": 14, "utc_offset_hours": 5.5},
+  {"name": "New York", "country": "USA", "latitude_deg": 40.7128, "longitude_deg": -74.0060, "altitude_m": 10, "utc_offset_hours": -4.0},
+  {"name": "Los Angeles", "country": "USA", "latitude_deg": 34.0522, "longitude_deg": -118.2437, "altitude_m": 71, "utc_offset_hours": -7.0},
+  {"name": "London", "country": "UK", "latitude_deg": 51.5072, "longitude_deg": -0.1276, "altitude_m": 11, "utc_offset_hours": 1.0},
+  {"name": "Oslo", "country": "Norway", "latitude_deg": 59.9139, "longitude_deg": 10.7522, "altitude_m": 23, "utc_offset_hours": 2.0},
+  {"name": "Tokyo", "country": "Japan", "latitude_deg": 35.6895, "longitude_deg": 139.6917, "altitude_m": 40, "utc_offset_hours": 9.0},
+  {"name": "Singapore", "country": "Singapore", "latitude_deg": 1.3521, "longitude_deg": 103.8198, "altitude_m": 15, "utc_offset_hours": 8.0},
+  {"name": "Dubai", "country": "UAE", "latitude_deg": 25.2048, "longitude_deg": 55.2708, "altitude_m": 16, "utc_offset_hours": 4.0},
+  {"name": "Sydney", "country": "Australia", "latitude_deg": -33.8688, "longitude_deg": 151.2093, "altitude_m": 58, "utc_offset_hours": 10.0},
+  {"name": "Moscow", "country": "Russia", "latitude_deg": 55.7558, "longitude_deg": 37.6173, "altitude_m": 156, "utc_offset_hours": 3.0},
+  {"name": "Cape Town", "country": "South Africa", "latitude_deg": -33.9249, "longitude_deg": 18.4241, "altitude_m": 25, "utc_offset_hours": 2.0},
+  {"name": "Reykjavik", "country": "Iceland", "latitude_deg": 64.1466, "longitude_deg": -21.9426, "altitude_m": 25, "utc_offset_hours": 0.0},
+  {"name": "Paris", "country": "France", "latitude_deg": 48.8566, "longitude_deg": 2.3522, "altitude_m": 35, "utc_offset_hours": 1.0},
+  {"name": "Nairobi", "country": "Kenya", "latitude_deg": -1.2921, "longitude_deg": 36.8219, "altitude_m": 1795, "utc_offset_hours": 3.0}
+]
