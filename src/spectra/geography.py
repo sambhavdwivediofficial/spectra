@@ -1,13 +1,9 @@
-"""Static geographic classification scaling continental vs. maritime temperature behaviour.
-
-Altitude and coastal distance are taken as explicit inputs rather than derived
-from a map/terrain service — SPECTRA consumes no external data.
-"""
-
 from __future__ import annotations
 
 import math
 from enum import Enum
+
+from . import constants as c
 
 
 def validate_coordinates(latitude_deg: float, longitude_deg: float) -> None:
@@ -24,6 +20,20 @@ def continentality_index(distance_to_coast_km: float) -> float:
     """
     distance_to_coast_km = max(distance_to_coast_km, 0.0)
     return 1.0 - math.exp(-distance_to_coast_km / 500.0)
+
+
+def albedo_for_latitude(latitude_deg: float) -> float:
+    """Surface albedo as a smooth function of absolute latitude.
+
+    Low near the equator (ocean/vegetation dominated), rising toward the poles
+    (snow/ice dominated) — a simplified ice-albedo feedback parameterization,
+    not real land-cover or satellite reflectance data.
+    """
+    abs_lat = abs(latitude_deg)
+    transition = 1.0 / (
+        1.0 + math.exp(-(abs_lat - c.ALBEDO_TRANSITION_LATITUDE_DEG) / c.ALBEDO_TRANSITION_WIDTH_DEG)
+    )
+    return c.ICE_FREE_ALBEDO + (c.ICE_COVERED_ALBEDO - c.ICE_FREE_ALBEDO) * transition
 
 
 class LatitudeBand(Enum):

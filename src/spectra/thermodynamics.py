@@ -1,5 +1,3 @@
-"""Surface energy balance and empirical diurnal temperature modelling."""
-
 from __future__ import annotations
 
 import math

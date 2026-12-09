@@ -1,5 +1,3 @@
-"""Standard-atmosphere thermodynamics and clear-sky radiative transmittance."""
-
 from __future__ import annotations
 
 import math

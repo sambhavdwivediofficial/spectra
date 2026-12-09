@@ -1,4 +1,4 @@
-"""Unit tests for solar position formulas against known reference values."""
+# Unit tests for solar position formulas against known reference values.
 
 import math
 

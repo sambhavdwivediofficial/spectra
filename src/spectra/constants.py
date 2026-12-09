@@ -1,5 +1,3 @@
-"""Physical, astronomical, and atmospheric constants used throughout SPECTRA."""
-
 from __future__ import annotations
 
 # Solar and radiation constants
@@ -22,6 +20,13 @@ EARTH_MEAN_ALBEDO: float = 0.30
 # Empirically tuned, not a measured constant — calibrated so the radiative
 # balance reproduces the observed ~288 K global mean surface temperature.
 EFFECTIVE_EMISSIVITY: float = 0.62
+
+# Latitude-dependent albedo parameterization (ice-albedo feedback), in the
+# spirit of Budyko-Sellers energy-balance climate models (Budyko 1969; North 1975).
+ICE_FREE_ALBEDO: float = 0.30
+ICE_COVERED_ALBEDO: float = 0.60
+ALBEDO_TRANSITION_LATITUDE_DEG: float = 60.0
+ALBEDO_TRANSITION_WIDTH_DEG: float = 8.0
 
 # Unit conversion
 KELVIN_OFFSET_C: float = 273.15

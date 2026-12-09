@@ -1,12 +1,10 @@
-"""Generates the verified reference plots embedded in docs/MATH.md.
-
-Run from the project root:
-    python scripts/generate_plots.py
-"""
-
 from __future__ import annotations
 
 import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import matplotlib.pyplot as plt
 import numpy as np

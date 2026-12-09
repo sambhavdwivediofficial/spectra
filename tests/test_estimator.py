@@ -1,4 +1,4 @@
-"""Integration tests for the end-to-end estimation pipeline."""
+# Integration tests for the end-to-end estimation pipeline.
 
 from datetime import date
 

@@ -48,6 +48,22 @@ $$
 
 ![Clear-sky transmittance vs solar elevation](images/clear_sky_transmittance.png)
 
+## 6a. Surface Albedo (Latitude-Dependent)
+
+$$
+\alpha_{albedo}(\phi) = \alpha_{ice-free} + (\alpha_{ice} - \alpha_{ice-free})\cdot
+\frac{1}{1 + e^{-(|\phi| - 60)/8}}
+$$
+
+$\alpha_{ice-free} = 0.30$, $\alpha_{ice} = 0.60$ — a smooth ice-albedo feedback
+approximation (Budyko, 1969; Sellers, 1969; North, 1975 energy-balance climate
+models), **not** real satellite land-cover/reflectance data. Without this term,
+polar regions during their local summer (continuous daylight) can show a
+*higher* top-of-atmosphere irradiance than the equator — astronomically
+correct — but without latitude-dependent reflectivity the model would
+incorrectly predict them as warmer. This parameterization is what keeps high
+latitudes radiatively cooler despite higher raw insolation.
+
 ## 7. Radiative Equilibrium Temperature
 
 $$

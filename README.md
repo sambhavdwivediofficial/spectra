@@ -28,14 +28,6 @@ a forecast.
 
 Full derivations: [`docs/MATH.md`](docs/MATH.md).
 
-## Installation
-
-```bash
-git clone https://github.com/sambhavdwivediofficial/spectra.git
-cd spectra
-pip install -r requirements.txt
-```
-
 ## Usage
 
 ```bash
@@ -50,4 +42,4 @@ pytest tests/
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [`LICENSE`](LICENSE).

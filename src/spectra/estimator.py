@@ -1,5 +1,3 @@
-"""High-level temperature estimation pipeline combining all physics modules."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -17,6 +15,7 @@ class TemperatureEstimate:
     day_length_hours: float
     declination_deg: float
     transmittance: float
+    albedo: float
     continentality_index: float
     altitude_adjustment_c: float
 
@@ -50,7 +49,8 @@ def estimate_temperature(
     noon_elevation = solar.solar_elevation_deg(latitude_deg, declination, 0.0)
     transmittance = atmosphere.clear_sky_transmittance(noon_elevation)
 
-    absorbed = thermodynamics.absorbed_surface_irradiance_w_m2(daily_mean_toa, transmittance)
+    albedo = geography.albedo_for_latitude(latitude_deg)
+    absorbed = thermodynamics.absorbed_surface_irradiance_w_m2(daily_mean_toa, transmittance, albedo=albedo)
     mean_temp_c = thermodynamics.radiative_equilibrium_temperature_k(absorbed) - c.KELVIN_OFFSET_C
 
     altitude_drop_c = atmosphere.lapse_rate_adjustment_c(altitude_m)
@@ -70,6 +70,7 @@ def estimate_temperature(
         day_length_hours=round(day_len, 2),
         declination_deg=round(declination, 2),
         transmittance=round(transmittance, 3),
+        albedo=round(albedo, 3),
         continentality_index=round(continentality, 3),
         altitude_adjustment_c=round(altitude_drop_c, 2),
     )

@@ -1,9 +1,3 @@
-"""SPECTRA command-line interface.
-
-Example:
-    python cli.py --lat 28.6139 --lon 77.2090 --date 2026-06-15 --time 12:00 --altitude 216
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -51,6 +45,7 @@ def main() -> None:
     print(f"Day length                 : {result.day_length_hours:.2f} hours")
     print(f"Solar declination          : {result.declination_deg:.2f} deg")
     print(f"Clear-sky transmittance    : {result.transmittance:.3f}")
+    print(f"Surface albedo (lat-based) : {result.albedo:.3f}")
     print(f"Continentality index       : {result.continentality_index:.3f}")
     print(f"Altitude lapse adjustment  : -{result.altitude_adjustment_c:.2f} C")
     print("-" * 60)

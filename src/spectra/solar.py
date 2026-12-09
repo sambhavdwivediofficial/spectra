@@ -1,10 +1,3 @@
-"""Solar position and radiation geometry.
-
-Day-of-year based formulas (Spencer, 1971 and Cooper, 1969) are standard
-approximations used across solar engineering and agrometeorology literature.
-All public angle arguments/returns are in degrees.
-"""
-
 from __future__ import annotations
 
 import math
