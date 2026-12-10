@@ -1,4 +1,4 @@
-# SPECTRA — Mathematical Model
+# SPECTRA
 
 All angles are in degrees unless a function name ends in `_rad`.
 
