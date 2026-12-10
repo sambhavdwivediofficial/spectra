@@ -26,7 +26,7 @@ a forecast.
    adjusted for altitude, then a sinusoidal diurnal cycle scaled by
    continentality.
 
-Full derivations: [`docs/MATH.md`](docs/MATH.md).
+Full derivations: [`docs/WHITEPAPER.md`](docs/WHITEPAPER.md).
 
 ## Usage
 
