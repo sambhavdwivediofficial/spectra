@@ -78,6 +78,23 @@ $\varepsilon_{eff} = 0.62$ is an empirically tuned effective emissivity
 (reproduces the observed ~288 K mean surface temperature), **not** a measured
 physical constant.
 
+## 7a. Annual-Mean Baseline and Planck Feedback (Seasonal Damping)
+
+$$
+T_{annual} = \left(\frac{\bar{F}_{annual}}{\sigma\,\varepsilon_{eff}}\right)^{1/4}, \qquad
+\lambda = 4\sigma\varepsilon_{eff} T_{annual}^3, \qquad
+\Delta T_{seasonal} = \frac{F_{lagged} - \bar{F}_{annual}}{\lambda}
+$$
+
+$\bar{F}_{annual}$ is absorbed irradiance averaged over all 365 days of the
+year; $\lambda$ is the Planck radiative-feedback parameter. A full
+quartic recompute from a single (even lagged) day's absorbed irradiance has
+no heat-transport term, so low-insolation extremes (deep high-latitude
+winter) collapse toward implausible cold. This linearization — standard in
+simple climate models — treats the annual mean as the stable baseline that
+real heat storage/transport maintains, and only perturbs it by the
+*linear* temperature response to today's anomaly, bounding the swing.
+
 ## 8. Altitude Lapse Adjustment
 
 $$
@@ -110,3 +127,7 @@ noon + 2 h (thermal lag of peak sensible heating behind peak insolation).
   tuning parameters, kept clearly separate from derived physics.
 - Cloud cover, humidity, and synoptic systems (fronts, storms) are not
   modelled; clear-sky conditions are assumed throughout.
+- Heat/energy **transport** (atmospheric + oceanic circulation moving warmth
+  from tropics to poles) is not modelled directly — the annual-mean +
+  Planck-feedback approach above is a simplified stand-in, not real
+  transport physics.
