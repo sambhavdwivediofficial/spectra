@@ -98,7 +98,15 @@ noon + 2 h (thermal lag of peak sensible heating behind peak insolation).
 ## 10. Known Limitations
 
 - Climatological estimate only — no live weather data used or available.
-- $\varepsilon_{eff}$, diurnal amplitude, and the continentality decay scale
-  are empirical tuning parameters, kept clearly separate from derived physics.
+- `EFFECTIVE_EMISSIVITY` was empirically fit against 5 known climate normals
+  (see `scripts/calibrate_emissivity.py`). The per-city required value ranged
+  0.40–0.52; a single global constant minimises total error (~21°C MAE before
+  fitting, ~7°C after) but cannot close the gap for every location.
+- The residual error is systematic by climate type, not random: humid,
+  ocean-dominated locations (e.g. Singapore) need a stronger greenhouse/
+  thermal-inertia effect than this model provides; this is the model's
+  next open problem, not yet solved.
+- Diurnal amplitude and the continentality decay scale remain empirical
+  tuning parameters, kept clearly separate from derived physics.
 - Cloud cover, humidity, and synoptic systems (fronts, storms) are not
   modelled; clear-sky conditions are assumed throughout.

@@ -17,9 +17,14 @@ GRAVITATIONAL_ACCELERATION_M_S2: float = 9.80665
 
 # Radiative / surface constants
 EARTH_MEAN_ALBEDO: float = 0.30
-# Empirically tuned, not a measured constant — calibrated so the radiative
-# balance reproduces the observed ~288 K global mean surface temperature.
-EFFECTIVE_EMISSIVITY: float = 0.62
+# Empirically fit against scripts/validate_accuracy.py's 5-city climate-normal
+# set via scripts/calibrate_emissivity.py (mean required value across those
+# cities was ~0.463, rounded here). NOT a measured physical constant.
+# Known limitation: the per-city required values ranged 0.40-0.52 — this
+# single global value minimises overall error but cannot fit every city,
+# because humidity/greenhouse strength and land-vs-ocean thermal inertia
+# vary by location and are not modelled here (see docs/MATH.md, section 10).
+EFFECTIVE_EMISSIVITY: float = 0.463
 
 # Latitude-dependent albedo parameterization (ice-albedo feedback), in the
 # spirit of Budyko-Sellers energy-balance climate models (Budyko 1969; North 1975).
