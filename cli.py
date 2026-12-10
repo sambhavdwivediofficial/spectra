@@ -90,7 +90,7 @@ def main() -> None:
     print(f"Altitude lapse adjustment  : -{result.altitude_adjustment_c:.2f} C")
     print("-" * 60)
     print("Note: this is a climatological / typical-conditions estimate, not a")
-    print("real-time measurement — see docs/MATH.md for known limitations.\n")
+    print("real-time measurement — see docs/WHITEPAPER.md for known limitations.\n")
 
 
 if __name__ == "__main__":

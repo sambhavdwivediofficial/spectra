@@ -31,7 +31,7 @@ def estimate_temperature(
     """Estimate the climatological (typical, not real-time-actual) near-surface
     air temperature for a location, date, and clock time, from orbital mechanics,
     clear-sky radiative transfer, and atmospheric thermodynamics alone.
-    See docs/MATH.md for full derivations and known limitations.
+    See docs/WHITEPAPER.md for full derivations and known limitations.
     """
     geography.validate_coordinates(latitude_deg, longitude_deg)
 
