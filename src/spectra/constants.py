@@ -35,3 +35,4 @@ ALBEDO_TRANSITION_WIDTH_DEG: float = 8.0
 
 # Unit conversion
 KELVIN_OFFSET_C: float = 273.15
+THERMAL_LAG_DAYS: int = 30
