@@ -18,6 +18,7 @@ class TemperatureEstimate:
     albedo: float
     continentality_index: float
     altitude_adjustment_c: float
+    aridity_adjustment_c: float
 
 
 def estimate_temperature(
@@ -27,18 +28,18 @@ def estimate_temperature(
     utc_decimal_hour: float,
     altitude_m: float = 0.0,
     distance_to_coast_km: float = 500.0,
+    aridity_index: float = c.REFERENCE_ARIDITY_INDEX,
 ) -> TemperatureEstimate:
     """Estimate the climatological (typical, not real-time-actual) near-surface
     air temperature for a location, date, and clock time.
 
     The baseline comes from a latitudinal energy-balance model (transport.py)
-    that includes heat transport — without it, local radiative balance alone
-    is drastically wrong at mid-to-high latitudes (docs/WHITEPAPER.md,
-    section 10). That latitude band's seasonal deviation from its own annual
-    mean is then scaled by how coastal the specific location is — maritime
-    locations have a smaller real seasonal swing than continental ones at the
-    same latitude, which the latitude-only EBM cannot see on its own.
-    Altitude and a diurnal day/night cycle are applied on top.
+    with heat transport; that latitude's seasonal deviation from its own
+    annual mean is scaled by how coastal the location is (geography.py); a
+    static aridity_index then nudges the result warmer (dry, little
+    evapotranspiration) or cooler (humid) relative to the validation set's
+    own average aridity. Altitude and a diurnal cycle are applied on top.
+    See docs/WHITEPAPER.md for full derivations and known limitations.
     """
     geography.validate_coordinates(latitude_deg, longitude_deg)
 
@@ -50,8 +51,6 @@ def estimate_temperature(
     hour_angle = solar.hour_angle_deg(local_solar_hour)
     elevation = solar.solar_elevation_deg(latitude_deg, declination, hour_angle)
 
-    # Reported as a snapshot of today's clear-sky conditions; independent of
-    # the energy-balance model's own baseline below.
     noon_elevation = solar.solar_elevation_deg(latitude_deg, declination, 0.0)
     transmittance = atmosphere.clear_sky_transmittance(noon_elevation)
     albedo = geography.albedo_for_latitude(latitude_deg)
@@ -65,6 +64,9 @@ def estimate_temperature(
 
     altitude_drop_c = atmosphere.lapse_rate_adjustment_c(altitude_m)
     mean_temp_c -= altitude_drop_c
+
+    aridity_adjustment_c = c.ARIDITY_WARMING_COEFFICIENT_C * (aridity_index - c.REFERENCE_ARIDITY_INDEX)
+    mean_temp_c += aridity_adjustment_c
 
     diurnal_offset = thermodynamics.diurnal_temperature_offset_c(
         local_solar_hour=local_solar_hour,
@@ -82,4 +84,5 @@ def estimate_temperature(
         albedo=round(albedo, 3),
         continentality_index=round(continentality, 3),
         altitude_adjustment_c=round(altitude_drop_c, 2),
+        aridity_adjustment_c=round(aridity_adjustment_c, 2),
     )

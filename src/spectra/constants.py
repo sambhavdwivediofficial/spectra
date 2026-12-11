@@ -20,12 +20,10 @@ SECONDS_PER_DAY: float = 86400.0
 
 # Radiative / surface constants
 EARTH_MEAN_ALBEDO: float = 0.30
-# Jointly calibrated with HEAT_TRANSPORT_KAPPA_W_M2_K and
-# SEASONAL_OCEAN_SCALE_MIN below, against 13 known climate normals
-# (scripts/calibrate_emissivity.py). NOT a measured constant, and specific
-# to this exact model configuration — changing the transport or seasonal-
-# damping terms requires recalibrating this too (see docs/WHITEPAPER.md,
-# section 10).
+# Jointly calibrated with HEAT_TRANSPORT_KAPPA_W_M2_K, SEASONAL_OCEAN_SCALE_MIN,
+# and ARIDITY_WARMING_COEFFICIENT_C below, against 13 known climate normals
+# (scripts/calibrate_emissivity.py). NOT a measured constant — changing any
+# one of these four requires rechecking the others, since they're fit together.
 EFFECTIVE_EMISSIVITY: float = 0.36
 
 # Latitudinal heat-transport energy-balance model (see transport.py). These
@@ -38,11 +36,22 @@ EBM_SPINUP_YEARS: int = 6
 
 # How much a location's distance from the coast damps or preserves its
 # seasonal swing around its latitude band's own annual mean (see
-# geography.continentality_index and estimator.py). 1.0 = no damping
-# (full continental swing) at any distance; SEASONAL_OCEAN_SCALE_MIN is the
-# damping factor at the coast itself (distance = 0). Empirically tuned
-# jointly with the two constants above.
-SEASONAL_OCEAN_SCALE_MIN: float = 0.6
+# geography.continentality_index and estimator.py). 1.0 = no damping at any
+# distance; SEASONAL_OCEAN_SCALE_MIN is the damping factor at the coast
+# itself (distance = 0).
+SEASONAL_OCEAN_SCALE_MIN: float = 0.7
+
+# Aridity correction: dry locations lose little energy to evapotranspiration
+# (latent heat), so more of their absorbed solar energy shows up as sensible
+# heating than the EBM's single global-average emissivity assumes; humid
+# locations lose more than that average. This linear correction, found by
+# regressing validation-set errors against each city's known aridity_index
+# (r^2 = 0.65 before this term; see docs/WHITEPAPER.md, section 10), adds
+# warming for aridity above the validation set's own mean aridity, and
+# cooling below it — preserving the existing EFFECTIVE_EMISSIVITY calibration
+# at that reference point.
+ARIDITY_WARMING_COEFFICIENT_C: float = 8.0
+REFERENCE_ARIDITY_INDEX: float = 0.3192
 
 # Latitude-dependent albedo parameterization (ice-albedo feedback), in the
 # spirit of Budyko-Sellers energy-balance climate models (Budyko 1969; North 1975).
