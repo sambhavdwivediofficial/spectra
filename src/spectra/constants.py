@@ -20,22 +20,29 @@ SECONDS_PER_DAY: float = 86400.0
 
 # Radiative / surface constants
 EARTH_MEAN_ALBEDO: float = 0.30
-# Calibrated specifically for the latitudinal energy-balance model in
-# transport.py (see scripts/calibrate_emissivity.py and docs/WHITEPAPER.md,
-# section 10). NOT the value that would suit a model without heat transport —
-# adding a transport term changes the whole system's energy balance, so this
-# is deliberately far from the "global mean" value (~0.62) a transport-free
-# model would calibrate to.
-EFFECTIVE_EMISSIVITY: float = 0.37
+# Jointly calibrated with HEAT_TRANSPORT_KAPPA_W_M2_K and
+# SEASONAL_OCEAN_SCALE_MIN below, against 13 known climate normals
+# (scripts/calibrate_emissivity.py). NOT a measured constant, and specific
+# to this exact model configuration — changing the transport or seasonal-
+# damping terms requires recalibrating this too (see docs/WHITEPAPER.md,
+# section 10).
+EFFECTIVE_EMISSIVITY: float = 0.36
 
 # Latitudinal heat-transport energy-balance model (see transport.py). These
 # stand in for real atmospheric/oceanic circulation moving heat from the
-# tropics toward the poles — empirically tuned against known climate normals
-# (scripts/calibrate_emissivity.py), not measured physical constants.
-HEAT_TRANSPORT_KAPPA_W_M2_K: float = 3.0
+# tropics toward the poles — empirically tuned, not measured constants.
+HEAT_TRANSPORT_KAPPA_W_M2_K: float = 3.5
 EBM_HEAT_CAPACITY_J_M2_K: float = 2.0e7
 EBM_LATITUDE_BANDS: int = 36
 EBM_SPINUP_YEARS: int = 6
+
+# How much a location's distance from the coast damps or preserves its
+# seasonal swing around its latitude band's own annual mean (see
+# geography.continentality_index and estimator.py). 1.0 = no damping
+# (full continental swing) at any distance; SEASONAL_OCEAN_SCALE_MIN is the
+# damping factor at the coast itself (distance = 0). Empirically tuned
+# jointly with the two constants above.
+SEASONAL_OCEAN_SCALE_MIN: float = 0.6
 
 # Latitude-dependent albedo parameterization (ice-albedo feedback), in the
 # spirit of Budyko-Sellers energy-balance climate models (Budyko 1969; North 1975).

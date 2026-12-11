@@ -13,6 +13,7 @@ class Location:
     longitude_deg: float
     altitude_m: float
     utc_offset_hours: float
+    distance_to_coast_km: float
 
 
 _DATA_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "data", "cities.json")

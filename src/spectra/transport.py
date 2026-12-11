@@ -61,27 +61,44 @@ def run_annual_cycle(
     return tuple(latitudes), tuple(tuple(day) for day in final_year)
 
 
+def _interpolate(band_latitudes: tuple[float, ...], values: tuple[float, ...], latitude_deg: float) -> float:
+    x_centers = [math.sin(math.radians(lat)) for lat in band_latitudes]
+    x = math.sin(math.radians(latitude_deg))
+    if x <= x_centers[0]:
+        return values[0]
+    if x >= x_centers[-1]:
+        return values[-1]
+    for i in range(len(x_centers) - 1):
+        if x_centers[i] <= x <= x_centers[i + 1]:
+            frac = (x - x_centers[i]) / (x_centers[i + 1] - x_centers[i])
+            return values[i] + frac * (values[i + 1] - values[i])
+    return values[len(values) // 2]
+
+
 def temperature_k_for(
     latitude_deg: float,
     day_of_year_n: int,
     eps: float = c.EFFECTIVE_EMISSIVITY,
     kappa: float = c.HEAT_TRANSPORT_KAPPA_W_M2_K,
 ) -> float:
-    """Linearly interpolates the settled annual cycle to an arbitrary
-    latitude, in x = sin(latitude) space to match the model's own
+    """Interpolates the settled annual cycle to an arbitrary latitude and
+    day of year, in x = sin(latitude) space to match the model's own
     discretization.
     """
     band_latitudes, history = run_annual_cycle(eps, kappa)
-    x_centers = [math.sin(math.radians(lat)) for lat in band_latitudes]
-    x = math.sin(math.radians(latitude_deg))
-    day_values = history[day_of_year_n - 1]
+    return _interpolate(band_latitudes, history[day_of_year_n - 1], latitude_deg)
 
-    if x <= x_centers[0]:
-        return day_values[0]
-    if x >= x_centers[-1]:
-        return day_values[-1]
-    for i in range(len(x_centers) - 1):
-        if x_centers[i] <= x <= x_centers[i + 1]:
-            frac = (x - x_centers[i]) / (x_centers[i + 1] - x_centers[i])
-            return day_values[i] + frac * (day_values[i + 1] - day_values[i])
-    return day_values[len(day_values) // 2]
+
+def annual_mean_temperature_k_for(
+    latitude_deg: float, eps: float = c.EFFECTIVE_EMISSIVITY, kappa: float = c.HEAT_TRANSPORT_KAPPA_W_M2_K
+) -> float:
+    """The settled cycle's own 365-day average at an arbitrary latitude —
+    the baseline that a location's seasonal swing is a deviation from (see
+    estimator.py's continentality-scaled seasonal damping).
+    """
+    band_latitudes, history = run_annual_cycle(eps, kappa)
+    n_bands = len(band_latitudes)
+    band_annual_means = tuple(
+        sum(history[day][band] for day in range(365)) / 365.0 for band in range(n_bands)
+    )
+    return _interpolate(band_latitudes, band_annual_means, latitude_deg)
