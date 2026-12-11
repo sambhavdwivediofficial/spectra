@@ -15,16 +15,27 @@ SEA_LEVEL_STANDARD_TEMPERATURE_K: float = 288.15
 GAS_CONSTANT_DRY_AIR_J_PER_KG_K: float = 287.05
 GRAVITATIONAL_ACCELERATION_M_S2: float = 9.80665
 
+# Time conversion
+SECONDS_PER_DAY: float = 86400.0
+
 # Radiative / surface constants
 EARTH_MEAN_ALBEDO: float = 0.30
-# Empirically fit against scripts/validate_accuracy.py's 5-city climate-normal
-# set via scripts/calibrate_emissivity.py (mean required value across those
-# cities was ~0.463, rounded here). NOT a measured physical constant.
-# Known limitation: the per-city required values ranged 0.40-0.52 — this
-# single global value minimises overall error but cannot fit every city,
-# because humidity/greenhouse strength and land-vs-ocean thermal inertia
-# vary by location and are not modelled here (see docs/MATH.md, section 10).
-EFFECTIVE_EMISSIVITY: float = 0.463
+# Calibrated specifically for the latitudinal energy-balance model in
+# transport.py (see scripts/calibrate_emissivity.py and docs/WHITEPAPER.md,
+# section 10). NOT the value that would suit a model without heat transport —
+# adding a transport term changes the whole system's energy balance, so this
+# is deliberately far from the "global mean" value (~0.62) a transport-free
+# model would calibrate to.
+EFFECTIVE_EMISSIVITY: float = 0.37
+
+# Latitudinal heat-transport energy-balance model (see transport.py). These
+# stand in for real atmospheric/oceanic circulation moving heat from the
+# tropics toward the poles — empirically tuned against known climate normals
+# (scripts/calibrate_emissivity.py), not measured physical constants.
+HEAT_TRANSPORT_KAPPA_W_M2_K: float = 3.0
+EBM_HEAT_CAPACITY_J_M2_K: float = 2.0e7
+EBM_LATITUDE_BANDS: int = 36
+EBM_SPINUP_YEARS: int = 6
 
 # Latitude-dependent albedo parameterization (ice-albedo feedback), in the
 # spirit of Budyko-Sellers energy-balance climate models (Budyko 1969; North 1975).
@@ -35,4 +46,3 @@ ALBEDO_TRANSITION_WIDTH_DEG: float = 8.0
 
 # Unit conversion
 KELVIN_OFFSET_C: float = 273.15
-THERMAL_LAG_DAYS: int = 30

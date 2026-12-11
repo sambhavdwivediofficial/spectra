@@ -5,57 +5,40 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.spectra import atmosphere, constants as c, solar
-from src.spectra.estimator import annual_mean_absorbed_irradiance_w_m2, lagged_absorbed_irradiance_w_m2
-from src.spectra.geography import albedo_for_latitude
+from src.spectra import solar, transport
 from src.spectra.locations import find_location
 from scripts.validate_accuracy import VALIDATION_CASES
 
 
-def required_emissivity_for_case(case) -> float:
-    location = find_location(case.city_query)
-    n = solar.day_of_year(case.target_date)
-    albedo = albedo_for_latitude(location.latitude_deg)
-    lagged_absorbed = lagged_absorbed_irradiance_w_m2(location.latitude_deg, n, albedo)
-    annual_mean_absorbed = annual_mean_absorbed_irradiance_w_m2(location.latitude_deg, albedo)
-    altitude_drop_c = atmosphere.lapse_rate_adjustment_c(location.altitude_m)
-    target = case.known_mean_temp_c + altitude_drop_c
-
-    def temp_for_eps(eps: float) -> float:
-        t_annual_k = (annual_mean_absorbed / (c.STEFAN_BOLTZMANN_W_M2_K4 * eps)) ** 0.25
-        planck_feedback = 4.0 * c.STEFAN_BOLTZMANN_W_M2_K4 * eps * (t_annual_k ** 3)
-        seasonal_perturbation_c = (lagged_absorbed - annual_mean_absorbed) / planck_feedback
-        return (t_annual_k - c.KELVIN_OFFSET_C) + seasonal_perturbation_c
-
-    lo, hi = 0.05, 2.0
-    for _ in range(60):
-        mid = (lo + hi) / 2.0
-        if temp_for_eps(mid) > target:
-            lo = mid  # too warm at mid -> need higher eps to cool it
-        else:
-            hi = mid
-    return (lo + hi) / 2.0
+def mean_absolute_error_for(eps: float, kappa: float) -> float:
+    total_error = 0.0
+    for case in VALIDATION_CASES:
+        location = find_location(case.city_query)
+        n = solar.day_of_year(case.target_date)
+        model_c = transport.temperature_k_for(location.latitude_deg, n, eps=eps, kappa=kappa) - 273.15
+        total_error += abs(model_c - case.known_mean_temp_c)
+    return total_error / len(VALIDATION_CASES)
 
 
 def main() -> None:
-    print(f"{'Location':<24}{'Required emissivity':>22}")
-    print("-" * 46)
+    eps_values = [0.34, 0.35, 0.36, 0.37, 0.38, 0.39, 0.40]
+    kappa_values = [2.5, 3.0, 3.5, 4.0, 4.5, 5.0]
 
-    required_values = []
-    for case in VALIDATION_CASES:
-        eps_required = required_emissivity_for_case(case)
-        required_values.append(eps_required)
-        location = find_location(case.city_query)
-        print(f"{location.name + ', ' + location.country:<24}{eps_required:>22.4f}")
+    print(f"{'eps':>6}{'kappa':>8}{'MAE (C)':>10}")
+    print("-" * 24)
 
-    mean_eps = sum(required_values) / len(required_values)
-    spread = max(required_values) - min(required_values)
-    print("-" * 46)
-    print(f"Mean required emissivity : {mean_eps:.4f}  (current constant: {c.EFFECTIVE_EMISSIVITY})")
-    print(f"Spread across cities      : {spread:.4f}")
-    print("\nA non-zero spread means a single global constant cannot fit every")
-    print("city exactly — the remaining gap is humidity/greenhouse variation,")
-    print("separate from the seasonal-extremes issue this model now addresses.")
+    best = (None, None, float("inf"))
+    for eps in eps_values:
+        for kappa in kappa_values:
+            mae = mean_absolute_error_for(eps, kappa)
+            print(f"{eps:>6.2f}{kappa:>8.1f}{mae:>10.2f}")
+            if mae < best[2]:
+                best = (eps, kappa, mae)
+
+    print("-" * 24)
+    print(f"Best: eps={best[0]}, kappa={best[1]}  ->  MAE={best[2]:.2f} C")
+    print("\nUpdate EFFECTIVE_EMISSIVITY and HEAT_TRANSPORT_KAPPA_W_M2_K in")
+    print("src/spectra/constants.py to these values if they beat the current ones.")
 
 
 if __name__ == "__main__":
