@@ -64,36 +64,32 @@ correct — but without latitude-dependent reflectivity the model would
 incorrectly predict them as warmer. This parameterization is what keeps high
 latitudes radiatively cooler despite higher raw insolation.
 
-## 7. Radiative Equilibrium Temperature
+## 7. Latitudinal Heat Transport (Energy-Balance Model)
+
+A purely local radiative balance — even annually averaged — was found to be
+drastically wrong at mid-to-high latitudes: Oslo's own local equilibrium
+computes to about -40 C, roughly 45 C colder than its real ~5.5 C annual
+mean. The missing piece is heat **transport**: real atmospheric and oceanic
+circulation continuously move warmth from the tropics toward the poles.
+
+SPECTRA models this with a simplified 1D energy-balance model (EBM), in the
+spirit of Budyko (1969), Sellers (1969), and North (1975): the globe is
+divided into 36 latitude bands (equal-area, uniform in $x=\sin\phi$), and
+each band exchanges heat with the global-mean temperature at a fixed rate:
 
 $$
-T_{eq} = \left(\frac{\bar{S}_0\,\tau\,(1-\alpha_{albedo})}{\sigma\,\varepsilon_{eff}}\right)^{1/4}
+C\frac{dT_i}{dt} = S_i(1-\alpha_i) - \sigma\varepsilon T_i^4 + \kappa(\bar{T} - T_i)
 $$
 
-No additional $/4$ geometric factor is applied — $\bar{S}_0$ is already a
-24-hour, latitude-specific average, unlike the raw solar constant used in
-whole-planet energy-balance models.
+$C$ is an effective heat capacity, $\kappa$ the transport strength, and
+$\bar{T}$ the current global-mean temperature across all bands. This is
+integrated forward (daily Euler steps) for several years until the annual
+cycle stabilises. $\varepsilon = 0.37$ and $\kappa = 3.0\ \text{W/m}^2\text{/K}$
+were fit against known climate normals (`scripts/calibrate_emissivity.py`) —
+empirical tuning parameters, not measured constants, and specific to this
+model (a model without transport would need a very different $\varepsilon$).
 
-$\varepsilon_{eff} = 0.62$ is an empirically tuned effective emissivity
-(reproduces the observed ~288 K mean surface temperature), **not** a measured
-physical constant.
-
-## 7a. Annual-Mean Baseline and Planck Feedback (Seasonal Damping)
-
-$$
-T_{annual} = \left(\frac{\bar{F}_{annual}}{\sigma\,\varepsilon_{eff}}\right)^{1/4}, \qquad
-\lambda = 4\sigma\varepsilon_{eff} T_{annual}^3, \qquad
-\Delta T_{seasonal} = \frac{F_{lagged} - \bar{F}_{annual}}{\lambda}
-$$
-
-$\bar{F}_{annual}$ is absorbed irradiance averaged over all 365 days of the
-year; $\lambda$ is the Planck radiative-feedback parameter. A full
-quartic recompute from a single (even lagged) day's absorbed irradiance has
-no heat-transport term, so low-insolation extremes (deep high-latitude
-winter) collapse toward implausible cold. This linearization — standard in
-simple climate models — treats the annual mean as the stable baseline that
-real heat storage/transport maintains, and only perturbs it by the
-*linear* temperature response to today's anomaly, bounding the swing.
+![Clear-sky transmittance vs solar elevation](images/clear_sky_transmittance.png)
 
 ## 8. Altitude Lapse Adjustment
 
@@ -115,19 +111,17 @@ noon + 2 h (thermal lag of peak sensible heating behind peak insolation).
 ## 10. Known Limitations
 
 - Climatological estimate only — no live weather data used or available.
-- `EFFECTIVE_EMISSIVITY` was empirically fit against 5 known climate normals
-  (see `scripts/calibrate_emissivity.py`). The per-city required value ranged
-  0.40–0.52; a single global constant minimises total error (~21°C MAE before
-  fitting, ~7°C after) but cannot close the gap for every location.
-- The residual error is systematic by climate type, not random: humid,
-  ocean-dominated locations (e.g. Singapore) need a stronger greenhouse/
-  thermal-inertia effect than this model provides; this is the model's
-  next open problem, not yet solved.
+- The energy-balance model's transport term ($\kappa$) is a single global
+  relaxation rate, not real spatial heat diffusion — it cannot represent
+  regional effects like monsoon circulation or specific ocean currents.
+- Heat capacity ($C$) is uniform across all latitude bands; continentality
+  only affects the diurnal cycle, not how fast a latitude's seasonal
+  baseline itself responds — a genuinely land-vs-ocean-aware heat capacity
+  is a natural next refinement.
+- Residual per-city error (observed ~3-4°C MAE against 13 climate normals)
+  is likely humidity/greenhouse variation by climate type — still not
+  modelled, and separate from the transport fix above.
 - Diurnal amplitude and the continentality decay scale remain empirical
   tuning parameters, kept clearly separate from derived physics.
 - Cloud cover, humidity, and synoptic systems (fronts, storms) are not
   modelled; clear-sky conditions are assumed throughout.
-- Heat/energy **transport** (atmospheric + oceanic circulation moving warmth
-  from tropics to poles) is not modelled directly — the annual-mean +
-  Planck-feedback approach above is a simplified stand-in, not real
-  transport physics.
