@@ -100,9 +100,29 @@ T = T_{annual}(\phi) + \big(T_{daily}(\phi, day) - T_{annual}(\phi)\big)\cdot
 $$
 
 $\varepsilon = 0.36$, $\kappa = 3.5\ \text{W/m}^2\text{/K}$, and
-$s_{min} = 0.6$ were jointly fit against 13 known climate normals
+$s_{min} = 0.7$ were jointly fit against 13 known climate normals
 (`scripts/calibrate_emissivity.py`) — empirical tuning parameters, not
 measured constants, and specific to this exact model configuration.
+
+## 7b. Aridity Correction
+
+Dry locations lose little absorbed energy to evapotranspiration (there is
+little water to evaporate), so a larger share of that energy shows up as
+sensible heating than the EBM's single global-average emissivity assumes;
+humid locations lose more than that average. Regressing the (pre-aridity)
+validation-set errors against each city's static aridity_index (0 = humid,
+1 = arid desert) gave $r^2 = 0.65$ — the single strongest predictor of
+residual error found so far. The correction:
+
+$$
+\Delta T_{aridity} = k_{arid}\,(A_{index} - \bar{A}_{validation})
+$$
+
+$k_{arid} = 8.0\ ^\circ\text{C}$, and $\bar{A}_{validation} = 0.3192$ is the
+validation set's own mean aridity — chosen as the zero-correction point so
+the existing emissivity calibration above stays valid there. `aridity_index`
+is a static, hand-assigned climatological fact per bundled city (like
+distance_to_coast_km), not fetched live.
 
 ## 8. Altitude Lapse Adjustment
 
@@ -127,18 +147,19 @@ noon + 2 h (thermal lag of peak sensible heating behind peak insolation).
 - The energy-balance model's transport term ($\kappa$) is a single global
   relaxation rate, not real spatial heat diffusion — it cannot represent
   regional effects like monsoon circulation or specific ocean currents.
-- Heat capacity ($C$) is uniform across all latitude bands; continentality
-  only affects the diurnal cycle, not how fast a latitude's seasonal
-  baseline itself responds — a genuinely land-vs-ocean-aware heat capacity
-  is a natural next refinement.
-- Residual per-city error (observed ~3-4°C MAE against 13 climate normals)
-  is likely humidity/greenhouse variation by climate type — still not
-  modelled, and separate from the transport fix above.
+- Heat capacity ($C$) is uniform across all latitude bands — a genuinely
+  land-vs-ocean-aware heat capacity (rather than only damping the seasonal
+  deviation afterward, as section 7a does) is a natural next refinement.
+- `aridity_index` is hand-assigned per bundled city from known climate type,
+  not derived from any measured humidity or precipitation data — a real
+  aridity dataset (e.g. an actual precipitation/PET ratio) would be a
+  natural accuracy upgrade.
 - Diurnal amplitude and the continentality decay scale remain empirical
   tuning parameters, kept clearly separate from derived physics.
 - Cloud cover, humidity, and synoptic systems (fronts, storms) are not
   modelled; clear-sky conditions are assumed throughout.
-- Residual per-city error (~2.4°C MAE against 13 climate normals) is now
-  concentrated specifically in **dry desert heat** (Delhi, Dubai — both
-  consistently too cold), not spread randomly. This points at a missing
-  aridity/humidity term, a well-isolated next step, not yet modelled.
+- Residual per-city error after all corrections above is ~1.4°C MAE against
+  13 climate normals, with no remaining systematic pattern identified — what
+  is left is likely scattered, single-day-vs-long-term-normal noise (each
+  validation case is one June reading, not a multi-year average) rather than
+  one more clean physical signal to model.

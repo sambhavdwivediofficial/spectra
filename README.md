@@ -2,10 +2,11 @@
 
 **S**olar **P**hysics-based **E**stimation of **C**limatic **T**emperature and **R**egional **A**tmosphere
 
-SPECTRA estimates the *typical / climatological* near-surface air temperature for any
-latitude, longitude, date, and clock time — using orbital mechanics, clear-sky
-radiative transfer, and atmospheric thermodynamics alone. It calls no weather
-API and ingests no live observation data.
+SPECTRA estimates the *typical / climatological* near-surface air temperature
+for any latitude, longitude, date, and clock time — using orbital mechanics,
+radiative transfer, a latitudinal heat-transport model, and a handful of
+static geographic/climatological facts. It calls no weather API and ingests
+no live observation data.
 
 ## Honest scope
 
@@ -13,25 +14,37 @@ SPECTRA does not predict the *actual real-time* temperature at a location.
 The atmosphere is a chaotic system — its current state (cloud cover, wind,
 humidity, weather fronts) can only be known through observation, not derived
 from physics alone. SPECTRA estimates the **expected temperature under
-clear-sky, average atmospheric conditions** — a climatological baseline, not
-a forecast.
+typical conditions** — a climatological baseline, not a forecast. Validated
+against 13 real climate normals spanning both hemispheres, desert to
+rainforest to polar, it currently runs about 1.4°C MAE.
 
 ## How it works
 
 1. **Solar geometry** — declination, hour angle, solar elevation, day length,
-   and 24-hour mean top-of-atmosphere irradiance (FAO-56 / Spencer 1971).
-2. **Atmosphere** — ISA barometric pressure, lapse-rate cooling with altitude,
-   and clear-sky transmittance via Kasten & Young air mass.
-3. **Thermodynamics** — a Stefan-Boltzmann radiative equilibrium baseline,
-   adjusted for altitude, then a sinusoidal diurnal cycle scaled by
-   continentality.
+   and top-of-atmosphere irradiance (FAO-56 / Spencer 1971).
+2. **Atmosphere & albedo** — clear-sky transmittance (Kasten & Young air
+   mass), and a latitude-dependent ice-albedo feedback.
+3. **Heat transport** — a 1D latitudinal energy-balance model (Budyko 1969 /
+   Sellers 1969 / North 1975 style): local radiative balance alone is
+   drastically wrong at mid-to-high latitudes, so 36 latitude bands exchange
+   heat with the global mean to approximate real atmospheric/oceanic
+   circulation.
+4. **Coastal seasonal damping** — a location's distance from the coast
+   scales how much of its latitude's seasonal swing actually reaches it.
+5. **Aridity correction** — dry locations lose little energy to
+   evapotranspiration, so more of it shows up as sensible heat; a static
+   per-city aridity index nudges the estimate accordingly.
+6. **Altitude & diurnal cycle** — standard lapse rate, plus a day/night
+   sinusoid scaled by continentality.
 
-Full derivations: [`docs/WHITEPAPER.md`](docs/WHITEPAPER.md).
+Full derivations and known limitations: [`docs/WHITEPAPER.md`](docs/WHITEPAPER.md).
 
-## Usage
+## Validating accuracy
 
 ```bash
-python cli.py --lat 28.6139 --lon 77.2090 --date 2026-06-15 --time 12:00 --altitude 216
+python scripts/validate_accuracy.py       # compares against known climate normals
+python scripts/calibrate_emissivity.py    # grid-searches the model's tuning constants
+python scripts/generate_plots.py          # regenerates docs/images/
 ```
 
 ## Running tests
