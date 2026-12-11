@@ -50,7 +50,7 @@ SEASONAL_OCEAN_SCALE_MIN: float = 0.7
 # warming for aridity above the validation set's own mean aridity, and
 # cooling below it — preserving the existing EFFECTIVE_EMISSIVITY calibration
 # at that reference point.
-ARIDITY_WARMING_COEFFICIENT_C: float = 8.0
+ARIDITY_WARMING_COEFFICIENT_C: float = 7.0
 REFERENCE_ARIDITY_INDEX: float = 0.3192
 
 # Latitude-dependent albedo parameterization (ice-albedo feedback), in the

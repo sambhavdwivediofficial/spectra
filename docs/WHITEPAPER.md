@@ -143,6 +143,17 @@ noon + 2 h (thermal lag of peak sensible heating behind peak insolation).
 
 ## 10. Known Limitations
 
+- **Open problem, found via December cross-check**: calibration was
+  originally fit only on June data (MAE 1.4°C). Testing the same model
+  against December climate normals for the same 13 cities (no refitting)
+  gave 4.95°C MAE, and even after jointly refitting all four tuning
+  constants on June+December together (26 points), December alone stays
+  at ~3.5°C MAE vs June's ~1.5°C — with the errors concentrated almost
+  entirely on the warm side (New York, Moscow, Cape Town, and Sydney all
+  read too warm in December, regardless of hemisphere or season). This
+  points to a genuine seasonal-phase asymmetry in the single-heat-capacity
+  energy-balance model (section 7) that the coastal damping and aridity
+  terms do not explain. Not yet root-caused or fixed.
 - Climatological estimate only — no live weather data used or available.
 - The energy-balance model's transport term ($\kappa$) is a single global
   relaxation rate, not real spatial heat diffusion — it cannot represent
