@@ -81,15 +81,28 @@ $$
 C\frac{dT_i}{dt} = S_i(1-\alpha_i) - \sigma\varepsilon T_i^4 + \kappa(\bar{T} - T_i)
 $$
 
-$C$ is an effective heat capacity, $\kappa$ the transport strength, and
-$\bar{T}$ the current global-mean temperature across all bands. This is
-integrated forward (daily Euler steps) for several years until the annual
-cycle stabilises. $\varepsilon = 0.37$ and $\kappa = 3.0\ \text{W/m}^2\text{/K}$
-were fit against known climate normals (`scripts/calibrate_emissivity.py`) —
-empirical tuning parameters, not measured constants, and specific to this
-model (a model without transport would need a very different $\varepsilon$).
+This is integrated forward (daily Euler steps) for several years until the
+annual cycle stabilises.
 
-![Clear-sky transmittance vs solar elevation](images/clear_sky_transmittance.png)
+![Annual-mean temperature by latitude: transport vs. no transport](images/heat_transport_comparison.png)
+
+## 7a. Coastal Seasonal Damping
+
+The EBM above varies by latitude only, but two locations at the same
+latitude can have very different seasonal swings — a maritime climate's
+swing is damped by the ocean's heat capacity; a continental one is not. A
+location's distance from the coast scales how much of its latitude band's
+*seasonal deviation from its own annual mean* actually reaches it:
+
+$$
+T = T_{annual}(\phi) + \big(T_{daily}(\phi, day) - T_{annual}(\phi)\big)\cdot
+\big(s_{min} + (1-s_{min})\cdot C_{continentality}\big)
+$$
+
+$\varepsilon = 0.36$, $\kappa = 3.5\ \text{W/m}^2\text{/K}$, and
+$s_{min} = 0.6$ were jointly fit against 13 known climate normals
+(`scripts/calibrate_emissivity.py`) — empirical tuning parameters, not
+measured constants, and specific to this exact model configuration.
 
 ## 8. Altitude Lapse Adjustment
 
@@ -125,3 +138,7 @@ noon + 2 h (thermal lag of peak sensible heating behind peak insolation).
   tuning parameters, kept clearly separate from derived physics.
 - Cloud cover, humidity, and synoptic systems (fronts, storms) are not
   modelled; clear-sky conditions are assumed throughout.
+- Residual per-city error (~2.4°C MAE against 13 climate normals) is now
+  concentrated specifically in **dry desert heat** (Delhi, Dubai — both
+  consistently too cold), not spread randomly. This points at a missing
+  aridity/humidity term, a well-isolated next step, not yet modelled.
