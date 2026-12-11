@@ -2,27 +2,6 @@ from __future__ import annotations
 
 import math
 
-from . import constants as c
-
-
-def absorbed_surface_irradiance_w_m2(
-    toa_irradiance_w_m2: float, transmittance: float, albedo: float = c.EARTH_MEAN_ALBEDO
-) -> float:
-    return toa_irradiance_w_m2 * transmittance * (1.0 - albedo)
-
-
-def radiative_equilibrium_temperature_k(
-    absorbed_irradiance_w_m2: float, effective_emissivity: float = c.EFFECTIVE_EMISSIVITY
-) -> float:
-    """Temperature at which emitted longwave balances absorbed shortwave radiation.
-
-    No extra /4 geometric factor is applied: the input irradiance is already a
-    24-hour, latitude-specific average (see solar.daily_mean_toa_irradiance_w_m2),
-    not the whole-planet solar constant used in global energy-balance models.
-    """
-    absorbed_irradiance_w_m2 = max(absorbed_irradiance_w_m2, 1e-6)
-    return (absorbed_irradiance_w_m2 / (c.STEFAN_BOLTZMANN_W_M2_K4 * effective_emissivity)) ** 0.25
-
 
 def diurnal_temperature_offset_c(
     local_solar_hour: float,
