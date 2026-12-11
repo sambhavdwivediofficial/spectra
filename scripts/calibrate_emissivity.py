@@ -5,12 +5,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.spectra import atmosphere, geography, solar, transport
+from src.spectra import atmosphere, constants as c, geography, solar, transport
 from src.spectra.locations import find_location
 from scripts.validate_accuracy import VALIDATION_CASES
 
 
-def model_temperature_c(location, target_date, eps: float, kappa: float, ocean_scale_min: float) -> float:
+def model_temperature_c(
+    location, target_date, eps: float, kappa: float, ocean_scale_min: float, aridity_coeff: float
+) -> float:
     n = solar.day_of_year(target_date)
     daily_k = transport.temperature_k_for(location.latitude_deg, n, eps=eps, kappa=kappa)
     annual_k = transport.annual_mean_temperature_k_for(location.latitude_deg, eps=eps, kappa=kappa)
@@ -18,35 +20,41 @@ def model_temperature_c(location, target_date, eps: float, kappa: float, ocean_s
     continentality = geography.continentality_index(location.distance_to_coast_km)
     scale = ocean_scale_min + (1.0 - ocean_scale_min) * continentality
     mean_c = (annual_k - 273.15) + deviation_c * scale
-    return mean_c - atmosphere.lapse_rate_adjustment_c(location.altitude_m)
+    mean_c -= atmosphere.lapse_rate_adjustment_c(location.altitude_m)
+    mean_c += aridity_coeff * (location.aridity_index - c.REFERENCE_ARIDITY_INDEX)
+    return mean_c
 
 
-def mean_absolute_error_for(eps: float, kappa: float, ocean_scale_min: float) -> float:
+def mean_absolute_error_for(eps: float, kappa: float, ocean_scale_min: float, aridity_coeff: float) -> float:
     total_error = 0.0
     for case in VALIDATION_CASES:
         location = find_location(case.city_query)
-        model_c = model_temperature_c(location, case.target_date, eps, kappa, ocean_scale_min)
+        model_c = model_temperature_c(location, case.target_date, eps, kappa, ocean_scale_min, aridity_coeff)
         total_error += abs(model_c - case.known_mean_temp_c)
     return total_error / len(VALIDATION_CASES)
 
 
 def main() -> None:
-    eps_values = [0.35, 0.36, 0.37, 0.38]
-    kappa_values = [2.5, 3.0, 3.5, 4.0]
-    scale_values = [0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+    eps_values = [0.35, 0.36, 0.37]
+    kappa_values = [3.0, 3.5, 4.0]
+    scale_values = [0.6, 0.7, 0.8]
+    aridity_values = [6.0, 7.0, 8.0, 9.0, 10.0]
 
-    best = (None, None, None, float("inf"))
+    best = (None, None, None, None, float("inf"))
     for eps in eps_values:
         for kappa in kappa_values:
             for scale in scale_values:
-                mae = mean_absolute_error_for(eps, kappa, scale)
-                if mae < best[3]:
-                    best = (eps, kappa, scale, mae)
+                for aridity in aridity_values:
+                    mae = mean_absolute_error_for(eps, kappa, scale, aridity)
+                    if mae < best[4]:
+                        best = (eps, kappa, scale, aridity, mae)
 
-    print(f"Best: eps={best[0]}, kappa={best[1]}, ocean_scale_min={best[2]}  ->  MAE={best[3]:.2f} C")
-    print("\nUpdate EFFECTIVE_EMISSIVITY, HEAT_TRANSPORT_KAPPA_W_M2_K, and")
-    print("SEASONAL_OCEAN_SCALE_MIN in src/spectra/constants.py if these beat")
-    print("the current values.")
+    print(
+        f"Best: eps={best[0]}, kappa={best[1]}, ocean_scale_min={best[2]}, "
+        f"aridity_coeff={best[3]}  ->  MAE={best[4]:.2f} C"
+    )
+    print("\nUpdate the matching constants in src/spectra/constants.py if")
+    print("these beat the current values.")
 
 
 if __name__ == "__main__":

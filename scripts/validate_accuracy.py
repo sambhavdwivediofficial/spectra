@@ -55,6 +55,7 @@ def run_validation() -> None:
             utc_decimal_hour=12.0 - location.utc_offset_hours,
             altitude_m=location.altitude_m,
             distance_to_coast_km=location.distance_to_coast_km,
+            aridity_index=location.aridity_index,
         )
         error = result.daily_mean_temperature_c - case.known_mean_temp_c
         total_abs_error += abs(error)

@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import sys
 
+from src.spectra import constants as c
 from src.spectra.estimator import estimate_temperature
 from src.spectra.locations import find_location
 from src.spectra.utils import celsius_to_fahrenheit, parse_clock_time_to_decimal_hour, parse_date
@@ -23,7 +24,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Interpret --time as local clock time at the location (default: UTC).",
     )
     parser.add_argument("--altitude", type=float, help="Altitude in metres (overrides --city's bundled value).")
-    parser.add_argument("--distance-to-coast", type=float, default=500.0, help="Distance to coastline in km.")
+    parser.add_argument(
+        "--distance-to-coast", type=float, help="Distance to coastline in km (overrides --city's bundled value)."
+    )
+    parser.add_argument(
+        "--aridity", type=float, help="0 (humid) to 1 (arid desert) (overrides --city's bundled value)."
+    )
     parser.add_argument("--utc-offset", type=float, help="UTC offset in hours, needed with --lat/--lon + --local-time.")
     parser.add_argument("--fahrenheit", action="store_true", help="Also print the result in Fahrenheit.")
     return parser
@@ -40,11 +46,15 @@ def main() -> None:
             sys.exit(1)
         latitude, longitude = location.latitude_deg, location.longitude_deg
         altitude = args.altitude if args.altitude is not None else location.altitude_m
+        distance_to_coast = args.distance_to_coast if args.distance_to_coast is not None else location.distance_to_coast_km
+        aridity = args.aridity if args.aridity is not None else location.aridity_index
         utc_offset = location.utc_offset_hours
         place_label = f"{location.name}, {location.country}"
     elif args.lat is not None and args.lon is not None:
         latitude, longitude = args.lat, args.lon
         altitude = args.altitude if args.altitude is not None else 0.0
+        distance_to_coast = args.distance_to_coast if args.distance_to_coast is not None else 500.0
+        aridity = args.aridity if args.aridity is not None else c.REFERENCE_ARIDITY_INDEX
         utc_offset = args.utc_offset
         place_label = f"({args.lat}, {args.lon})"
     else:
@@ -70,7 +80,8 @@ def main() -> None:
         target_date=parse_date(args.date),
         utc_decimal_hour=utc_decimal_hour,
         altitude_m=altitude,
-        distance_to_coast_km=args.distance_to_coast,
+        distance_to_coast_km=distance_to_coast,
+        aridity_index=aridity,
     )
 
     time_label = f"{args.time} {'local' if args.local_time else 'UTC'}"
@@ -88,6 +99,7 @@ def main() -> None:
     print(f"Surface albedo (lat-based) : {result.albedo:.3f}")
     print(f"Continentality index       : {result.continentality_index:.3f}")
     print(f"Altitude lapse adjustment  : -{result.altitude_adjustment_c:.2f} C")
+    print(f"Aridity adjustment         : {result.aridity_adjustment_c:+.2f} C")
     print("-" * 60)
     print("Note: this is a climatological / typical-conditions estimate, not a")
     print("real-time measurement — see docs/WHITEPAPER.md for known limitations.\n")
