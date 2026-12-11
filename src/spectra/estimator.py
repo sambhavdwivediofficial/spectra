@@ -31,11 +31,14 @@ def estimate_temperature(
     """Estimate the climatological (typical, not real-time-actual) near-surface
     air temperature for a location, date, and clock time.
 
-    The daily-mean baseline comes from a latitudinal energy-balance model
-    (transport.py) that includes a simplified heat-transport term — without
-    it, a purely local radiative balance is drastically wrong at mid-to-high
-    latitudes (see docs/WHITEPAPER.md, section 10). Altitude, and a diurnal
-    day/night cycle scaled by continentality, are applied on top.
+    The baseline comes from a latitudinal energy-balance model (transport.py)
+    that includes heat transport — without it, local radiative balance alone
+    is drastically wrong at mid-to-high latitudes (docs/WHITEPAPER.md,
+    section 10). That latitude band's seasonal deviation from its own annual
+    mean is then scaled by how coastal the specific location is — maritime
+    locations have a smaller real seasonal swing than continental ones at the
+    same latitude, which the latitude-only EBM cannot see on its own.
+    Altitude and a diurnal day/night cycle are applied on top.
     """
     geography.validate_coordinates(latitude_deg, longitude_deg)
 
@@ -52,14 +55,17 @@ def estimate_temperature(
     noon_elevation = solar.solar_elevation_deg(latitude_deg, declination, 0.0)
     transmittance = atmosphere.clear_sky_transmittance(noon_elevation)
     albedo = geography.albedo_for_latitude(latitude_deg)
+    continentality = geography.continentality_index(distance_to_coast_km)
 
-    mean_temp_k = transport.temperature_k_for(latitude_deg, n)
-    mean_temp_c = mean_temp_k - c.KELVIN_OFFSET_C
+    daily_value_k = transport.temperature_k_for(latitude_deg, n)
+    annual_mean_k = transport.annual_mean_temperature_k_for(latitude_deg)
+    seasonal_deviation_c = daily_value_k - annual_mean_k
+    seasonal_scale = c.SEASONAL_OCEAN_SCALE_MIN + (1.0 - c.SEASONAL_OCEAN_SCALE_MIN) * continentality
+    mean_temp_c = (annual_mean_k - c.KELVIN_OFFSET_C) + seasonal_deviation_c * seasonal_scale
 
     altitude_drop_c = atmosphere.lapse_rate_adjustment_c(altitude_m)
     mean_temp_c -= altitude_drop_c
 
-    continentality = geography.continentality_index(distance_to_coast_km)
     diurnal_offset = thermodynamics.diurnal_temperature_offset_c(
         local_solar_hour=local_solar_hour,
         day_length_hours=day_len,
