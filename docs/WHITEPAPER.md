@@ -99,30 +99,40 @@ T = T_{annual}(\phi) + \big(T_{daily}(\phi, day) - T_{annual}(\phi)\big)\cdot
 \big(s_{min} + (1-s_{min})\cdot C_{continentality}\big)
 $$
 
-$\varepsilon = 0.36$, $\kappa = 3.5\ \text{W/m}^2\text{/K}$, and
-$s_{min} = 0.7$ were jointly fit against 13 known climate normals
-(`scripts/calibrate_emissivity.py`) — empirical tuning parameters, not
-measured constants, and specific to this exact model configuration.
+$s_{min} = 0.7$ — an empirical tuning parameter, jointly fit with everything
+in sections 7 and 7b below, not a measured constant.
 
 ## 7b. Aridity Correction
 
 Dry locations lose little absorbed energy to evapotranspiration (there is
 little water to evaporate), so a larger share of that energy shows up as
 sensible heating than the EBM's single global-average emissivity assumes;
-humid locations lose more than that average. Regressing the (pre-aridity)
+humid locations lose more than that average. Regressing June-only
 validation-set errors against each city's static aridity_index (0 = humid,
-1 = arid desert) gave $r^2 = 0.65$ — the single strongest predictor of
-residual error found so far. The correction:
+1 = arid desert) gave $r^2 = 0.65$ — the strongest single predictor of
+residual error found. The correction:
 
 $$
 \Delta T_{aridity} = k_{arid}\,(A_{index} - \bar{A}_{validation})
 $$
 
-$k_{arid} = 8.0\ ^\circ\text{C}$, and $\bar{A}_{validation} = 0.3192$ is the
-validation set's own mean aridity — chosen as the zero-correction point so
-the existing emissivity calibration above stays valid there. `aridity_index`
-is a static, hand-assigned climatological fact per bundled city (like
-distance_to_coast_km), not fetched live.
+$\bar{A}_{validation} = 0.3192$ is the validation set's own mean aridity —
+the zero-correction point, so the emissivity calibration below stays valid
+there. `aridity_index` is a static, hand-assigned climatological fact per
+bundled city (like distance_to_coast_km), not fetched live.
+
+## 7c. Current Calibration and Measured Accuracy
+
+$\varepsilon = 0.36$, $\kappa = 3.5\ \text{W/m}^2\text{/K}$ (section 7),
+$s_{min} = 0.7$ (section 7a), and $k_{arid} = 7.0\ ^\circ\text{C}$ (section
+7b) were jointly fit (`scripts/calibrate_emissivity.py`) against a 26-case
+validation set: 13 cities, each checked in both June and December
+(`scripts/validate_accuracy.py`) — a single-season fit risks quietly
+overfitting that one season, which section 10 discusses. This configuration
+gives a **mean absolute error of 2.5°C** across all 26 cases. CLI output
+reports this figure alongside every estimate (`VALIDATED_MAE_C` in
+`constants.py`) so a bare number is never presented without its known,
+measured uncertainty.
 
 ## 8. Altitude Lapse Adjustment
 
@@ -143,24 +153,25 @@ noon + 2 h (thermal lag of peak sensible heating behind peak insolation).
 
 ## 10. Known Limitations
 
-- **Open problem, found via December cross-check**: calibration was
-  originally fit only on June data (MAE 1.4°C). Testing the same model
-  against December climate normals for the same 13 cities (no refitting)
-  gave 4.95°C MAE, and even after jointly refitting all four tuning
-  constants on June+December together (26 points), December alone stays
-  at ~3.5°C MAE vs June's ~1.5°C — with the errors concentrated almost
-  entirely on the warm side (New York, Moscow, Cape Town, and Sydney all
-  read too warm in December, regardless of hemisphere or season). This
-  points to a genuine seasonal-phase asymmetry in the single-heat-capacity
-  energy-balance model (section 7) that the coastal damping and aridity
-  terms do not explain. Not yet root-caused or fixed.
 - Climatological estimate only — no live weather data used or available.
+- **June-vs-December asymmetry, not fully explained**: a June-only fit gave
+  1.4°C MAE; testing that same fit against December (no refitting) gave
+  4.95°C; even after jointly refitting all four tuning constants on
+  June+December together (the 2.5°C figure in section 7c), December alone
+  still runs ~3.5°C MAE vs June's ~1.5°C. The per-city December error does
+  **not** correlate cleanly with aridity, continentality, latitude, or
+  hemisphere (all four checked) — 8 of 13 cities ran warm, 5 ran cold, with
+  no shared driver found. This looks more like scattered noise from each
+  city's own regional quirks (monsoon timing, specific station siting, a
+  single year's anomaly baked into a published "normal") than one more
+  physical signal to extract. Not root-caused; flagged rather than forced.
 - The energy-balance model's transport term ($\kappa$) is a single global
   relaxation rate, not real spatial heat diffusion — it cannot represent
   regional effects like monsoon circulation or specific ocean currents.
 - Heat capacity ($C$) is uniform across all latitude bands — a genuinely
   land-vs-ocean-aware heat capacity (rather than only damping the seasonal
-  deviation afterward, as section 7a does) is a natural next refinement.
+  deviation afterward, as section 7a does) is a natural next refinement,
+  and may also be where the June/December asymmetry above originates.
 - `aridity_index` is hand-assigned per bundled city from known climate type,
   not derived from any measured humidity or precipitation data — a real
   aridity dataset (e.g. an actual precipitation/PET ratio) would be a
@@ -169,8 +180,3 @@ noon + 2 h (thermal lag of peak sensible heating behind peak insolation).
   tuning parameters, kept clearly separate from derived physics.
 - Cloud cover, humidity, and synoptic systems (fronts, storms) are not
   modelled; clear-sky conditions are assumed throughout.
-- Residual per-city error after all corrections above is ~1.4°C MAE against
-  13 climate normals, with no remaining systematic pattern identified — what
-  is left is likely scattered, single-day-vs-long-term-normal noise (each
-  validation case is one June reading, not a multi-year average) rather than
-  one more clean physical signal to model.

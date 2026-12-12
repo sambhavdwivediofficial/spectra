@@ -87,7 +87,7 @@ def main() -> None:
     time_label = f"{args.time} {'local' if args.local_time else 'UTC'}"
     print(f"\nSPECTRA estimate for {place_label} on {args.date} at {time_label}")
     print("-" * 60)
-    line = f"Estimated temperature      : {result.estimated_temperature_c:.2f} C"
+    line = f"Estimated temperature      : {result.estimated_temperature_c:.2f} C (typical accuracy: +/-{c.VALIDATED_MAE_C:.1f} C)"
     if args.fahrenheit:
         line += f"  ({celsius_to_fahrenheit(result.estimated_temperature_c):.2f} F)"
     print(line)
