@@ -154,17 +154,30 @@ noon + 2 h (thermal lag of peak sensible heating behind peak insolation).
 ## 10. Known Limitations
 
 - Climatological estimate only — no live weather data used or available.
-- **June-vs-December asymmetry, not fully explained**: a June-only fit gave
-  1.4°C MAE; testing that same fit against December (no refitting) gave
-  4.95°C; even after jointly refitting all four tuning constants on
-  June+December together (the 2.5°C figure in section 7c), December alone
-  still runs ~3.5°C MAE vs June's ~1.5°C. The per-city December error does
-  **not** correlate cleanly with aridity, continentality, latitude, or
-  hemisphere (all four checked) — 8 of 13 cities ran warm, 5 ran cold, with
-  no shared driver found. This looks more like scattered noise from each
-  city's own regional quirks (monsoon timing, specific station siting, a
-  single year's anomaly baked into a published "normal") than one more
-  physical signal to extract. Not root-caused; flagged rather than forced.
+- **June-vs-December asymmetry, mechanism now identified (not yet fixed)**:
+  plotting full annual cycles (`scripts/plot_annual_cycle.py`) against known
+  normals showed the error is NOT random scatter — it concentrates in each
+  city's own harder-to-model season, for city-specific physical reasons the
+  simple `distance_to_coast_km` proxy misses: New York's winter trough is
+  too shallow because prevailing winds there come off the continent, not
+  the ocean (unlike Western Europe at similar coastal distance), giving it
+  a much larger real seasonal swing than "near coast" implies; Cape Town's
+  summer peak is too hot because its Mediterranean climate (Köppen Csb) is
+  moderated by the cold Benguela current, something plain coastal distance
+  doesn't encode. Fixing this needs a real per-city climate classification
+  (e.g. Köppen type) as a static fact, not a formula — deliberately not
+  added yet, since the current 13-city set is too small to fit another
+  categorical parameter without just overfitting those 13 cities.
+- **Investigated and rejected**: a latitude-dependent heat capacity using
+  real Earth land/ocean fractions (Southern Ocean ≈0% land at 40-60°S vs
+  ≈55% land at the same Northern latitudes) was built and tested as a
+  candidate explanation for the asymmetry above. It genuinely fixed the
+  worst December outliers (Cape Town +7.3°C → +3.3°C, Sydney +5.8°C →
+  +1.9°C) but degraded humid tropical cities (Mumbai, Singapore) in both
+  seasons. Net combined MAE across all 26 cases: 2.69°C, versus 2.50°C for
+  the simpler uniform-capacity model — not a net win on this validation
+  set, so it was not adopted. Kept here so the same idea isn't silently
+  retried later without this result.
 - The energy-balance model's transport term ($\kappa$) is a single global
   relaxation rate, not real spatial heat diffusion — it cannot represent
   regional effects like monsoon circulation or specific ocean currents.
