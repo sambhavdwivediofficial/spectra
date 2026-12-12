@@ -1,5 +1,7 @@
 # SPECTRA
 
+![Tests](https://github.com/sambhavdwivediofficial/spectra/actions/workflows/tests.yml/badge.svg)
+
 **S**olar **P**hysics-based **E**stimation of **C**limatic **T**emperature and **R**egional **A**tmosphere
 
 SPECTRA estimates the *typical / climatological* near-surface air temperature
