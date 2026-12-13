@@ -12,7 +12,7 @@ def pressure_at_altitude_hpa(
     lapse_rate_k_per_m = c.STANDARD_LAPSE_RATE_K_PER_KM / 1000.0
     exponent = c.GRAVITATIONAL_ACCELERATION_M_S2 / (c.GAS_CONSTANT_DRY_AIR_J_PER_KG_K * lapse_rate_k_per_m)
     temperature_ratio = max(1.0 - (lapse_rate_k_per_m * altitude_m) / sea_level_temperature_k, 1e-6)
-    return c.SEA_LEVEL_STANDARD_PRESSURE_HPA * (temperature_ratio ** exponent)
+    return float(c.SEA_LEVEL_STANDARD_PRESSURE_HPA * (temperature_ratio ** exponent))
 
 
 def lapse_rate_adjustment_c(altitude_m: float) -> float:
@@ -28,11 +28,11 @@ def air_density_kg_m3(pressure_hpa: float, temperature_k: float) -> float:
 def kasten_young_air_mass(elevation_deg: float) -> float:
     """Optical air mass (Kasten & Young, 1989); diverges below the horizon so elevation is clipped."""
     elevation_deg = max(elevation_deg, 0.0001)
-    return 1.0 / (math.sin(math.radians(elevation_deg)) + 0.50572 * (elevation_deg + 6.07995) ** -1.6364)
+    return float(1.0 / (math.sin(math.radians(elevation_deg)) + 0.50572 * (elevation_deg + 6.07995) ** -1.6364))
 
 
 def clear_sky_transmittance(elevation_deg: float) -> float:
     """Broadband clear-sky transmittance (Meinel & Meinel, 1976: 0.7^(AM^0.678))."""
     if elevation_deg <= 0:
         return 0.0
-    return 0.7 ** (kasten_young_air_mass(elevation_deg) ** 0.678)
+    return float(0.7 ** (kasten_young_air_mass(elevation_deg) ** 0.678))
