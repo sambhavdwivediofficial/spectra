@@ -224,4 +224,3 @@ Nairobi, Sydney).
 ![Moscow annual cycle](images/annual_cycle_moscow.png)
 ![Nairobi annual cycle](images/annual_cycle_nairobi.png)
 ![Sydney annual cycle](images/annual_cycle_sydney.png)
-![Reykjavik annual cycle](images/annual_cycle_reykjavik.png)

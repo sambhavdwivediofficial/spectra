@@ -72,7 +72,7 @@ def _interpolate(band_latitudes: tuple[float, ...], values: tuple[float, ...], l
         if x_centers[i] <= x <= x_centers[i + 1]:
             frac = (x - x_centers[i]) / (x_centers[i + 1] - x_centers[i])
             return values[i] + frac * (values[i + 1] - values[i])
-    return values[len(values) // 2]
+    raise AssertionError("unreachable: x_centers is monotonic and the two clamps above cover its full range")
 
 
 def temperature_k_for(
