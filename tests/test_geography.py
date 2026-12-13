@@ -1,6 +1,12 @@
 import pytest
 
-from src.spectra.geography import albedo_for_latitude, continentality_index, validate_coordinates
+from src.spectra.geography import (
+    LatitudeBand,
+    albedo_for_latitude,
+    classify_latitude_band,
+    continentality_index,
+    validate_coordinates,
+)
 
 
 def test_validate_coordinates_accepts_valid_pair():
@@ -35,3 +41,23 @@ def test_albedo_symmetric_in_latitude_sign():
 
 def test_albedo_higher_near_poles_than_equator():
     assert albedo_for_latitude(85.0) > albedo_for_latitude(0.0)
+
+
+def test_classify_latitude_band_tropical():
+    assert classify_latitude_band(10.0) == LatitudeBand.TROPICAL
+
+
+def test_classify_latitude_band_subtropical():
+    assert classify_latitude_band(28.0) == LatitudeBand.SUBTROPICAL
+
+
+def test_classify_latitude_band_temperate():
+    assert classify_latitude_band(50.0) == LatitudeBand.TEMPERATE
+
+
+def test_classify_latitude_band_polar():
+    assert classify_latitude_band(70.0) == LatitudeBand.POLAR
+
+
+def test_classify_latitude_band_symmetric_in_sign():
+    assert classify_latitude_band(50.0) == classify_latitude_band(-50.0)

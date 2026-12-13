@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
 from datetime import date
 
 from . import constants as c
@@ -91,27 +90,4 @@ def daily_mean_toa_irradiance_w_m2(latitude_deg: float, n: int) -> float:
 
     return (c.SOLAR_CONSTANT_W_M2 * dr / math.pi) * (
         h0 * math.sin(phi) * math.sin(delta) + math.cos(phi) * math.cos(delta) * math.sin(h0)
-    )
-
-
-@dataclass(frozen=True)
-class SolarGeometry:
-    day_of_year: int
-    declination_deg: float
-    eccentricity_factor: float
-    sunset_hour_angle_deg: float
-    day_length_hours: float
-    daily_mean_toa_irradiance_w_m2: float
-
-
-def compute_solar_geometry(latitude_deg: float, d: date) -> SolarGeometry:
-    n = day_of_year(d)
-    declination = solar_declination_deg(n)
-    return SolarGeometry(
-        day_of_year=n,
-        declination_deg=declination,
-        eccentricity_factor=earth_orbit_eccentricity_factor(n),
-        sunset_hour_angle_deg=sunset_hour_angle_deg(latitude_deg, declination),
-        day_length_hours=day_length_hours(latitude_deg, declination),
-        daily_mean_toa_irradiance_w_m2=daily_mean_toa_irradiance_w_m2(latitude_deg, n),
     )
