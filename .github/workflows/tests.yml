@@ -24,11 +24,11 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run tests
-        run: pytest tests/ -v
-
       - name: Install dev dependencies
-        run: pip install mypy
+        run: pip install mypy pytest-cov
+
+      - name: Run tests with coverage
+        run: pytest tests/ -v --cov=src --cov=scripts --cov-report=term-missing
 
       - name: Type check
         run: mypy src/ cli.py scripts/
