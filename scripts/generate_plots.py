@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import sys
+from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -10,6 +11,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from src.spectra import atmosphere, constants as c, geography, solar, transport
+from src.spectra.estimator import estimate_temperature
+from src.spectra.locations import Location, find_location
+from src.spectra.solar import day_of_year
 
 OUTPUT_DIR = os.path.join("docs", "images")
 
@@ -99,6 +103,67 @@ def plot_heat_transport_comparison() -> None:
     plt.close()
 
 
+def plot_city_annual_cycle(location: Location, dec_normal_c: float, jun_normal_c: float) -> str:
+    """Plots one city's full modelled annual cycle (365 daily means) against
+    its known June and December normals. Returns the saved file's path.
+    """
+    days = list(range(1, 366))
+    daily_means = []
+    for day_n in days:
+        target_date = date.fromordinal(date(2026, 1, 1).toordinal() + day_n - 1)
+        result = estimate_temperature(
+            latitude_deg=location.latitude_deg,
+            longitude_deg=location.longitude_deg,
+            target_date=target_date,
+            utc_decimal_hour=12.0 - location.utc_offset_hours,
+            altitude_m=location.altitude_m,
+            distance_to_coast_km=location.distance_to_coast_km,
+            aridity_index=location.aridity_index,
+        )
+        daily_means.append(result.daily_mean_temperature_c)
+
+    jun_day = day_of_year(date(2026, 6, 15))
+    dec_day = day_of_year(date(2026, 12, 15))
+
+    plt.figure(figsize=(9, 5))
+    plt.plot(days, daily_means, label="Model (daily mean)")
+    plt.scatter([jun_day], [jun_normal_c], color="green", zorder=5, label="June normal (real)")
+    plt.scatter([dec_day], [dec_normal_c], color="red", zorder=5, label="December normal (real)")
+    plt.scatter([jun_day], [daily_means[jun_day - 1]], color="green", marker="x", zorder=5)
+    plt.scatter([dec_day], [daily_means[dec_day - 1]], color="red", marker="x", zorder=5)
+    plt.title(f"Modelled Annual Cycle vs. Known Normals: {location.name}, {location.country}")
+    plt.xlabel("Day of Year")
+    plt.ylabel("Daily Mean Temperature (C)")
+    plt.legend()
+    plt.grid(True, alpha=0.3)
+    plt.tight_layout()
+
+    safe_name = location.name.lower().replace(" ", "_")
+    out_path = os.path.join(OUTPUT_DIR, f"annual_cycle_{safe_name}.png")
+    plt.savefig(out_path, dpi=150)
+    plt.close()
+    return out_path
+
+
+def plot_all_validated_annual_cycles() -> None:
+    """Generates an annual-cycle diagnostic for every city in the validation
+    set, paired (June normal, December normal) from its two VALIDATION_CASES
+    entries. Imported here rather than duplicated — see validate_accuracy.py.
+    """
+    from scripts.validate_accuracy import VALIDATION_CASES
+
+    by_city: dict[str, dict[int, float]] = {}
+    for case in VALIDATION_CASES:
+        by_city.setdefault(case.city_query, {})[case.target_date.month] = case.known_mean_temp_c
+
+    for city_query, months in by_city.items():
+        if 6 not in months or 12 not in months:
+            continue
+        location = find_location(city_query)
+        path = plot_city_annual_cycle(location, dec_normal_c=months[12], jun_normal_c=months[6])
+        print(f"  {path}")
+
+
 if __name__ == "__main__":
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     plot_solar_declination_curve()
@@ -106,3 +171,5 @@ if __name__ == "__main__":
     plot_clear_sky_transmittance_vs_elevation()
     plot_heat_transport_comparison()
     print(f"Saved verified reference plots to {OUTPUT_DIR}/")
+    print("Saved per-city annual-cycle diagnostics:")
+    plot_all_validated_annual_cycles()

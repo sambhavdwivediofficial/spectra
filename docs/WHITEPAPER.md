@@ -154,20 +154,30 @@ noon + 2 h (thermal lag of peak sensible heating behind peak insolation).
 ## 10. Known Limitations
 
 - Climatological estimate only — no live weather data used or available.
-- **June-vs-December asymmetry, mechanism now identified (not yet fixed)**:
-  plotting full annual cycles (`scripts/plot_annual_cycle.py`) against known
-  normals showed the error is NOT random scatter — it concentrates in each
-  city's own harder-to-model season, for city-specific physical reasons the
-  simple `distance_to_coast_km` proxy misses: New York's winter trough is
-  too shallow because prevailing winds there come off the continent, not
-  the ocean (unlike Western Europe at similar coastal distance), giving it
-  a much larger real seasonal swing than "near coast" implies; Cape Town's
-  summer peak is too hot because its Mediterranean climate (Köppen Csb) is
-  moderated by the cold Benguela current, something plain coastal distance
-  doesn't encode. Fixing this needs a real per-city climate classification
-  (e.g. Köppen type) as a static fact, not a formula — deliberately not
-  added yet, since the current 13-city set is too small to fit another
-  categorical parameter without just overfitting those 13 cities.
+- **June-vs-December asymmetry, mechanism identified for two cities (not yet
+  generally fixed)**: plotting full annual cycles
+  (`scripts/plot_annual_cycle.py` / `scripts/generate_plots.py`) against
+  known normals showed the error is not random scatter — it concentrates in
+  each city's own harder-to-model season, for city-specific physical
+  reasons the simple `distance_to_coast_km` proxy misses:
+
+  ![New York annual cycle: winter trough too shallow](images/annual_cycle_new_york.png)
+
+  New York's winter trough is too shallow because prevailing winds there
+  come off the continent, not the ocean (unlike Western Europe at similar
+  coastal distance), giving it a much larger real seasonal swing than "near
+  coast" implies.
+
+  ![Cape Town annual cycle: summer peak too hot](images/annual_cycle_cape_town.png)
+
+  Cape Town's summer peak is too hot because its Mediterranean climate
+  (Köppen Csb) is moderated by the cold Benguela current, something plain
+  coastal distance doesn't encode. Fixing this needs a real per-city climate
+  classification (e.g. Köppen type) as a static fact, not a formula —
+  deliberately not added yet, since the current 13-city set is too small to
+  fit another categorical parameter without just overfitting those 13
+  cities. See the Appendix below for every other validated city's annual
+  cycle.
 - **Investigated and rejected**: a latitude-dependent heat capacity using
   real Earth land/ocean fractions (Southern Ocean ≈0% land at 40-60°S vs
   ≈55% land at the same Northern latitudes) was built and tested as a
@@ -184,7 +194,7 @@ noon + 2 h (thermal lag of peak sensible heating behind peak insolation).
 - Heat capacity ($C$) is uniform across all latitude bands — a genuinely
   land-vs-ocean-aware heat capacity (rather than only damping the seasonal
   deviation afterward, as section 7a does) is a natural next refinement,
-  and may also be where the June/December asymmetry above originates.
+  though the investigation above shows it is not a simple win on its own.
 - `aridity_index` is hand-assigned per bundled city from known climate type,
   not derived from any measured humidity or precipitation data — a real
   aridity dataset (e.g. an actual precipitation/PET ratio) would be a
@@ -193,3 +203,25 @@ noon + 2 h (thermal lag of peak sensible heating behind peak insolation).
   tuning parameters, kept clearly separate from derived physics.
 - Cloud cover, humidity, and synoptic systems (fronts, storms) are not
   modelled; clear-sky conditions are assumed throughout.
+
+## Appendix: Annual Cycles for the Full Validation Set
+
+Every city in `scripts/validate_accuracy.py`'s 26-case set, plotted as a
+full modelled year (`scripts/generate_plots.py`) against its known June and
+December normals. New York and Cape Town are discussed above; the rest are
+included here for transparency — most track their normals closely (Oslo,
+Moscow, Reykjavik, Mumbai, Dubai are within ~1-2°C at both points), and a
+few show smaller versions of the same seasonal-phase pattern (Singapore,
+Nairobi, Sydney).
+
+![Delhi annual cycle](images/annual_cycle_delhi.png)
+![Mumbai annual cycle](images/annual_cycle_mumbai.png)
+![Dubai annual cycle](images/annual_cycle_dubai.png)
+![London annual cycle](images/annual_cycle_london.png)
+![Oslo annual cycle](images/annual_cycle_oslo.png)
+![Singapore annual cycle](images/annual_cycle_singapore.png)
+![Tokyo annual cycle](images/annual_cycle_tokyo.png)
+![Moscow annual cycle](images/annual_cycle_moscow.png)
+![Nairobi annual cycle](images/annual_cycle_nairobi.png)
+![Sydney annual cycle](images/annual_cycle_sydney.png)
+![Reykjavik annual cycle](images/annual_cycle_reykjavik.png)

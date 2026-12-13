@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.10", "3.11", "3.12"]
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
 
     steps:
       - uses: actions/checkout@v4
@@ -26,6 +26,12 @@ jobs:
 
       - name: Run tests
         run: pytest tests/ -v
+
+      - name: Install dev dependencies
+        run: pip install mypy
+
+      - name: Type check
+        run: mypy src/ cli.py scripts/
 
       - name: Run accuracy validation
         run: python scripts/validate_accuracy.py
