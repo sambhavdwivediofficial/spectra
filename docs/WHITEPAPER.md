@@ -203,6 +203,23 @@ noon + 2 h (thermal lag of peak sensible heating behind peak insolation).
   tuning parameters, kept clearly separate from derived physics.
 - Cloud cover, humidity, and synoptic systems (fronts, storms) are not
   modelled; clear-sky conditions are assumed throughout.
+- **New counter-example to the aridity correction (Lima)**: expanding the
+  validation set to 23 cities (46 cases) surfaced a city where "dry implies
+  warm" (section 7b) is specifically wrong. Lima is one of the driest cities
+  on Earth yet runs mild year-round (real June ~18°C, December ~22°C)
+  because the cold Humboldt current offshore suppresses convective heating
+  — a completely different mechanism than the lack-of-evapotranspiration
+  logic the aridity term encodes. The model overshoots Lima by +9.7°C
+  (June) and +11.1°C (December), in *both* seasons, which rules out this
+  being the same December-asymmetry issue above. A real fix needs an
+  ocean-current fact (e.g. "coastal upwelling: yes/no"), not a bigger
+  aridity coefficient — making the aridity term stronger would only
+  worsen genuinely hot, dry, non-upwelling deserts like Riyadh to
+  compensate for one outlier.
+- The most extreme December-asymmetry cases yet: Ulaanbaatar (the world's
+  most landlocked capital) is +15.1°C too warm in December, Beijing +12.6°C,
+  Chicago +9.6°C — all the same mechanism as the New York case above, now
+  at a more extreme scale, reinforcing rather than changing that diagnosis.
 
 ## Appendix: Annual Cycles for the Full Validation Set
 
