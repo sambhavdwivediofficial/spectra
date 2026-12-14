@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
+from dataclasses import asdict
 
 from src.spectra import constants as c
-from src.spectra.estimator import estimate_temperature
+from src.spectra.estimator import TemperatureEstimate, estimate_temperature
 from src.spectra.locations import Location, find_location
 from src.spectra.utils import celsius_to_fahrenheit, parse_clock_time_to_decimal_hour, parse_date
 
@@ -38,7 +40,14 @@ def build_parser() -> argparse.ArgumentParser:
         "--aridity", type=float, help="0 (humid) to 1 (arid desert) (overrides --city's bundled value)."
     )
     parser.add_argument("--utc-offset", type=float, help="UTC offset in hours, needed with --lat/--lon + --local-time.")
-    parser.add_argument("--fahrenheit", action="store_true", help="Also print the result in Fahrenheit.")
+    parser.add_argument("--fahrenheit", action="store_true", help="Also print the result in Fahrenheit (text format only).")
+    parser.add_argument(
+        "--format",
+        type=str,
+        choices=["text", "json"],
+        default="text",
+        help="Output format: human-readable text (default) or machine-readable JSON.",
+    )
     return parser
 
 
@@ -53,6 +62,19 @@ def _resolve_utc_hour(clock_hour: float, local_time: bool, utc_offset: float | N
         )
         sys.exit(1)
     return (clock_hour - utc_offset) % 24.0
+
+
+def _estimate_to_dict(
+    place_label: str, date_str: str, time_label: str, result: TemperatureEstimate
+) -> dict[str, object]:
+    payload: dict[str, object] = {
+        "location": place_label,
+        "date": date_str,
+        "time": time_label,
+        "validated_mae_c": c.VALIDATED_MAE_C,
+    }
+    payload.update(asdict(result))
+    return payload
 
 
 def run_compare(city_queries: list[str], args: argparse.Namespace) -> None:
@@ -84,12 +106,21 @@ def run_compare(city_queries: list[str], args: argparse.Namespace) -> None:
         )
         rows.append((location, result))
 
+    sorted_rows = sorted(rows, key=lambda r: r[1].estimated_temperature_c, reverse=True)
+
+    if args.format == "json":
+        payload = [
+            _estimate_to_dict(f"{location.name}, {location.country}", args.date, time_label, result)
+            for location, result in sorted_rows
+        ]
+        print(json.dumps(payload, indent=2))
+        return
+
     print(f"\nSPECTRA comparison on {args.date} at {time_label}  (typical accuracy: +/-{c.VALIDATED_MAE_C:.1f} C)")
     print("-" * 78)
     header = f"{'Location':<26}{'Estimate (C)':>14}{'Day mean (C)':>14}{'Solar elev':>12}{'Day length':>12}"
     print(header)
     print("-" * 78)
-    sorted_rows = sorted(rows, key=lambda r: r[1].estimated_temperature_c, reverse=True)
     for location, result in sorted_rows:
         place = f"{location.name}, {location.country}"
         temp_str = f"{result.estimated_temperature_c:.2f}"
@@ -143,6 +174,11 @@ def run_single(args: argparse.Namespace) -> None:
     )
 
     time_label = f"{args.time} {'local' if args.local_time else 'UTC'}"
+
+    if args.format == "json":
+        print(json.dumps(_estimate_to_dict(place_label, args.date, time_label, result), indent=2))
+        return
+
     print(f"\nSPECTRA estimate for {place_label} on {args.date} at {time_label}")
     print("-" * 60)
     line = f"Estimated temperature      : {result.estimated_temperature_c:.2f} C (typical accuracy: +/-{c.VALIDATED_MAE_C:.1f} C)"

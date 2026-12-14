@@ -1,5 +1,6 @@
-"""Unit tests for the CLI's argument resolution and comparison logic."""
+"""Unit tests for the CLI's argument resolution, comparison, and output formats."""
 
+import json
 import subprocess
 import sys
 
@@ -34,3 +35,23 @@ def test_unknown_city_fails_with_clear_error():
     result = run_cli("--city", "Atlantis", "--date", "2026-06-15")
     assert result.returncode == 1
     assert "not found" in result.stderr
+
+
+def test_single_city_json_output_is_valid_and_has_expected_fields():
+    result = run_cli("--city", "Delhi, India", "--date", "2026-06-15", "--format", "json")
+    assert result.returncode == 0
+    payload = json.loads(result.stdout)
+    assert payload["location"] == "Delhi, India"
+    assert "estimated_temperature_c" in payload
+    assert "validated_mae_c" in payload
+
+
+def test_compare_json_output_is_a_list_sorted_by_temperature():
+    result = run_cli(
+        "--compare", "Delhi, India", "Oslo, Norway", "--date", "2026-06-15", "--format", "json"
+    )
+    assert result.returncode == 0
+    payload = json.loads(result.stdout)
+    assert isinstance(payload, list)
+    assert len(payload) == 2
+    assert payload[0]["estimated_temperature_c"] >= payload[1]["estimated_temperature_c"]

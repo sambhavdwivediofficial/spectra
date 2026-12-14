@@ -49,6 +49,16 @@ python scripts/calibrate_emissivity.py    # grid-searches the model's tuning con
 python scripts/generate_plots.py          # regenerates docs/images/
 ```
 
+## Usage
+
+```bash
+python cli.py --city "Delhi, India" --date 2026-06-15 --time 17:30 --local-time
+python cli.py --lat 28.6139 --lon 77.2090 --date 2026-06-15 --time 12:00 --altitude 216
+python cli.py --compare "Delhi, India" "London, UK" "Singapore" --date 2026-06-15 --time 12:00 --local-time
+```
+
+For scripting or piping into another tool, add `--format json`.
+
 ## Running tests
 
 ```bash
