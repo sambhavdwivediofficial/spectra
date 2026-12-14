@@ -24,7 +24,7 @@ EARTH_MEAN_ALBEDO: float = 0.30
 # and ARIDITY_WARMING_COEFFICIENT_C below, against 13 known climate normals
 # (scripts/calibrate_emissivity.py). NOT a measured constant — changing any
 # one of these four requires rechecking the others, since they're fit together.
-EFFECTIVE_EMISSIVITY: float = 0.36
+EFFECTIVE_EMISSIVITY: float = 0.37
 
 # Latitudinal heat-transport energy-balance model (see transport.py). These
 # stand in for real atmospheric/oceanic circulation moving heat from the

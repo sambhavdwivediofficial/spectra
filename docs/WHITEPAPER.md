@@ -220,6 +220,18 @@ noon + 2 h (thermal lag of peak sensible heating behind peak insolation).
   most landlocked capital) is +15.1°C too warm in December, Beijing +12.6°C,
   Chicago +9.6°C — all the same mechanism as the New York case above, now
   at a more extreme scale, reinforcing rather than changing that diagnosis.
+- **Investigated and rejected**: a unified "cold ocean current" cooling term
+  (Lima's Humboldt current, Cape Town's Benguela current, Vancouver's
+  California current) was tested as a single coefficient applied year-round.
+  It fixed Lima cleanly (June/Dec error +7.4/+8.7°C → -0.6/+0.7°C) but broke
+  Cape Town's June reading (-1.7°C → -7.3°C) and both of Vancouver's
+  (-0.2/-2.8°C → -2.6/-5.2°C). The mechanism isn't uniform across cities:
+  Lima's bias looks like a constant year-round offset, while Cape Town's is
+  specifically a summer-only effect (consistent with real coastal upwelling
+  intensifying in local summer) — one coefficient can't fit both shapes with
+  only 3 affected cities to distinguish them. Not adopted; a real fix needs
+  a seasonally-varying upwelling-strength fact, which the current validation
+  set can't support without overfitting.
 
 ## Appendix: Annual Cycles for the Full Validation Set
 
