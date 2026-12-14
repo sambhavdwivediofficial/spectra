@@ -62,8 +62,8 @@ def estimate_temperature(
     seasonal_scale = c.SEASONAL_OCEAN_SCALE_MIN + (1.0 - c.SEASONAL_OCEAN_SCALE_MIN) * continentality
     mean_temp_c = (annual_mean_k - c.KELVIN_OFFSET_C) + seasonal_deviation_c * seasonal_scale
 
-    altitude_drop_c = atmosphere.lapse_rate_adjustment_c(altitude_m)
-    mean_temp_c -= altitude_drop_c
+    altitude_adjustment_c = -atmosphere.lapse_rate_adjustment_c(altitude_m)
+    mean_temp_c += altitude_adjustment_c
 
     aridity_adjustment_c = c.ARIDITY_WARMING_COEFFICIENT_C * (aridity_index - c.REFERENCE_ARIDITY_INDEX)
     mean_temp_c += aridity_adjustment_c
@@ -83,6 +83,6 @@ def estimate_temperature(
         transmittance=round(transmittance, 3),
         albedo=round(albedo, 3),
         continentality_index=round(continentality, 3),
-        altitude_adjustment_c=round(altitude_drop_c, 2),
+        altitude_adjustment_c=round(altitude_adjustment_c, 2),
         aridity_adjustment_c=round(aridity_adjustment_c, 2),
     )

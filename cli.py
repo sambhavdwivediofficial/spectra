@@ -192,7 +192,7 @@ def run_single(args: argparse.Namespace) -> None:
     print(f"Clear-sky transmittance    : {result.transmittance:.3f}")
     print(f"Surface albedo (lat-based) : {result.albedo:.3f}")
     print(f"Continentality index       : {result.continentality_index:.3f}")
-    print(f"Altitude lapse adjustment  : -{result.altitude_adjustment_c:.2f} C")
+    print(f"Altitude lapse adjustment  : {result.altitude_adjustment_c:+.2f} C")
     print(f"Aridity adjustment         : {result.aridity_adjustment_c:+.2f} C")
     print("-" * 60)
     print("Note: this is a climatological / typical-conditions estimate, not a")
