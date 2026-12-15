@@ -17,8 +17,9 @@ The atmosphere is a chaotic system — its current state (cloud cover, wind,
 humidity, weather fronts) can only be known through observation, not derived
 from physics alone. SPECTRA estimates the **expected temperature under
 typical conditions** — a climatological baseline, not a forecast. Validated
-against 13 real climate normals spanning both hemispheres, desert to
-rainforest to polar, it currently runs about 1.4°C MAE.
+against 23 real climate normals (June and December each) spanning both
+hemispheres, desert to rainforest to polar, it currently runs about 3.1°C
+MAE — reported alongside every estimate.
 
 ## How it works
 
@@ -35,18 +36,21 @@ rainforest to polar, it currently runs about 1.4°C MAE.
    scales how much of its latitude's seasonal swing actually reaches it.
 5. **Aridity correction** — dry locations lose little energy to
    evapotranspiration, so more of it shows up as sensible heat; a static
-   per-city aridity index nudges the estimate accordingly.
+   per-city aridity index nudges the daily mean, and separately scales the
+   diurnal swing (dry air cools faster overnight, regardless of coast
+   distance — e.g. Dubai).
 6. **Altitude & diurnal cycle** — standard lapse rate, plus a day/night
-   sinusoid scaled by continentality.
+   sinusoid weighted toward aridity over continentality.
 
-Full derivations and known limitations: [`docs/WHITEPAPER.md`](docs/WHITEPAPER.md).
+Full derivations and known limitations (including investigated-and-rejected
+ideas): [`docs/WHITEPAPER.md`](docs/WHITEPAPER.md).
 
-## Validating accuracy
+## Installation
 
 ```bash
-python scripts/validate_accuracy.py       # compares against known climate normals
-python scripts/calibrate_emissivity.py    # grid-searches the model's tuning constants
-python scripts/generate_plots.py          # regenerates docs/images/
+git clone https://github.com/sambhavdwivediofficial/spectra.git
+cd spectra
+pip install -r requirements.txt
 ```
 
 ## Usage
@@ -55,16 +59,26 @@ python scripts/generate_plots.py          # regenerates docs/images/
 python cli.py --city "Delhi, India" --date 2026-06-15 --time 17:30 --local-time
 python cli.py --lat 28.6139 --lon 77.2090 --date 2026-06-15 --time 12:00 --altitude 216
 python cli.py --compare "Delhi, India" "London, UK" "Singapore" --date 2026-06-15 --time 12:00 --local-time
+python cli.py --list-cities
 ```
 
 For scripting or piping into another tool, add `--format json`.
 
+## Validating accuracy
+
+```bash
+python scripts/validate_accuracy.py       # compares against known climate normals (23 cities, June + December)
+python scripts/calibrate_emissivity.py    # grid-searches the model's tuning constants
+python scripts/generate_plots.py          # regenerates docs/images/ (reference plots + per-city annual cycles)
+```
+
 ## Running tests
 
 ```bash
-pytest tests/
+pytest tests/ --cov=src --cov=scripts --cov-report=term-missing
+mypy src/ cli.py scripts/
 ```
 
 ## License
 
-MIT — see [`LICENSE`](LICENSE).
+MIT — see [LICENSE](LICENSE).
