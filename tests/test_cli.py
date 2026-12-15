@@ -55,3 +55,9 @@ def test_compare_json_output_is_a_list_sorted_by_temperature():
     assert isinstance(payload, list)
     assert len(payload) == 2
     assert payload[0]["estimated_temperature_c"] >= payload[1]["estimated_temperature_c"]
+
+
+def test_invalid_latitude_via_cli_fails_cleanly():
+    result = run_cli("--lat", "200", "--lon", "0", "--date", "2026-06-15")
+    assert result.returncode == 1
+    assert "Error:" in result.stderr

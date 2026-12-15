@@ -75,6 +75,7 @@ python scripts/generate_plots.py          # regenerates docs/images/ (reference 
 ## Running tests
 
 ```bash
+pip install -r requirements-dev.txt
 pytest tests/ --cov=src --cov=scripts --cov-report=term-missing
 mypy src/ cli.py scripts/
 ```

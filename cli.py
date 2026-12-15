@@ -121,17 +121,21 @@ def run_compare(city_queries: list[str], args: argparse.Namespace) -> None:
     rows = []
     for location in locations:
         utc_decimal_hour = _resolve_utc_hour(clock_hour, args.local_time, location.utc_offset_hours)
-        result = estimate_temperature(
-            latitude_deg=location.latitude_deg,
-            longitude_deg=location.longitude_deg,
-            target_date=target_date,
-            utc_decimal_hour=utc_decimal_hour,
-            altitude_m=args.altitude if args.altitude is not None else location.altitude_m,
-            distance_to_coast_km=args.distance_to_coast
-            if args.distance_to_coast is not None
-            else location.distance_to_coast_km,
-            aridity_index=args.aridity if args.aridity is not None else location.aridity_index,
-        )
+        try:
+            result = estimate_temperature(
+                latitude_deg=location.latitude_deg,
+                longitude_deg=location.longitude_deg,
+                target_date=target_date,
+                utc_decimal_hour=utc_decimal_hour,
+                altitude_m=args.altitude if args.altitude is not None else location.altitude_m,
+                distance_to_coast_km=args.distance_to_coast
+                if args.distance_to_coast is not None
+                else location.distance_to_coast_km,
+                aridity_index=args.aridity if args.aridity is not None else location.aridity_index,
+            )
+        except ValueError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            sys.exit(1)
         rows.append((location, result))
 
     sorted_rows = sorted(rows, key=lambda r: r[1].estimated_temperature_c, reverse=True)
@@ -191,15 +195,19 @@ def run_single(args: argparse.Namespace) -> None:
     clock_hour = _parse_time_or_exit(args.time)
     utc_decimal_hour = _resolve_utc_hour(clock_hour, args.local_time, utc_offset)
 
-    result = estimate_temperature(
-        latitude_deg=latitude,
-        longitude_deg=longitude,
-        target_date=_parse_date_or_exit(args.date),
-        utc_decimal_hour=utc_decimal_hour,
-        altitude_m=altitude,
-        distance_to_coast_km=distance_to_coast,
-        aridity_index=aridity,
-    )
+    try:
+        result = estimate_temperature(
+            latitude_deg=latitude,
+            longitude_deg=longitude,
+            target_date=_parse_date_or_exit(args.date),
+            utc_decimal_hour=utc_decimal_hour,
+            altitude_m=altitude,
+            distance_to_coast_km=distance_to_coast,
+            aridity_index=aridity,
+        )
+    except ValueError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        sys.exit(1)
 
     time_label = f"{args.time} {'local' if args.local_time else 'UTC'}"
 
