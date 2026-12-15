@@ -145,11 +145,20 @@ $$
 ## 9. Diurnal Cycle
 
 $$
-\Delta T_{diurnal}(t) = A\cos\left(\frac{2\pi(t-t_{peak})}{24}\right)
+\Delta T_{diurnal}(t) = A\cos\left(\frac{2\pi(t-t_{peak})}{24}\right), \qquad
+A = 6.0 \times (0.4 + 0.6(0.3\,C_{continentality} + 0.7\,A_{index})) \times \text{day-length scale}
 $$
 
-$A$ scales with the continentality index and day length; $t_{peak}$ is solar
-noon + 2 h (thermal lag of peak sensible heating behind peak insolation).
+$t_{peak}$ is solar noon + 2 h (thermal lag of peak sensible heating behind
+peak insolation). This formula — unlike the seasonal-mean physics — had
+never been validated until checked against ~8 cities' known approximate
+diurnal ranges (avg daily high minus avg daily low). The initial
+continentality-only version badly underestimated Dubai (predicted 5.4°C
+daily swing vs its real ~11°C) — a coastal desert has little continentality
+by distance, but dry air still cools fast at night regardless of coastal
+proximity, since it lacks water vapour's "blanket" effect. Re-weighting the
+amplitude toward aridity (0.7) over continentality (0.3) fixed this and
+dropped the 8-city MAE from 1.54°C to 0.94°C.
 
 ## 10. Known Limitations
 
@@ -232,6 +241,15 @@ noon + 2 h (thermal lag of peak sensible heating behind peak insolation).
   only 3 affected cities to distinguish them. Not adopted; a real fix needs
   a seasonally-varying upwelling-strength fact, which the current validation
   set can't support without overfitting.
+- **Diurnal amplitude validated against only 8 cities (not re-checked with
+  fresh web searches)** — much thinner evidence than the 23-city seasonal
+  validation. Two remaining outliers hint at missing mechanisms: Reykjavik
+  overshoots (+2.4°C) — possibly constant wind exposure suppressing its
+  daily swing, which this model doesn't represent; Denver undershoots
+  (-2.9°C) — possibly altitude itself (thinner atmosphere holds less heat
+  overnight) adding diurnal range beyond what continentality/aridity alone
+  predict. Neither is fixed — the sample is too small to add a third
+  parameter without just overfitting these 8 points.
 
 ## Appendix: Annual Cycles for the Full Validation Set
 

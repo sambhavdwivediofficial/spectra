@@ -72,6 +72,7 @@ def estimate_temperature(
         local_solar_hour=local_solar_hour,
         day_length_hours=day_len,
         continentality_index=continentality,
+        aridity_index=aridity_index,
     )
 
     return TemperatureEstimate(
