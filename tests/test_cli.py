@@ -57,7 +57,10 @@ def test_compare_json_output_is_a_list_sorted_by_temperature():
     assert payload[0]["estimated_temperature_c"] >= payload[1]["estimated_temperature_c"]
 
 
-def test_invalid_latitude_via_cli_fails_cleanly():
-    result = run_cli("--lat", "200", "--lon", "0", "--date", "2026-06-15")
+def test_invalid_utc_offset_fails_cleanly():
+    result = run_cli(
+        "--lat", "28.6", "--lon", "77.2", "--date", "2026-06-15",
+        "--local-time", "--utc-offset", "30",
+    )
     assert result.returncode == 1
     assert "Error:" in result.stderr

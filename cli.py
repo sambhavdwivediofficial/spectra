@@ -81,6 +81,9 @@ def _resolve_utc_hour(clock_hour: float, local_time: bool, utc_offset: float | N
             file=sys.stderr,
         )
         sys.exit(1)
+    if not -12.0 <= utc_offset <= 14.0:
+        print(f"Error: --utc-offset {utc_offset} is outside real UTC offsets [-12, 14].", file=sys.stderr)
+        sys.exit(1)
     return (clock_hour - utc_offset) % 24.0
 
 
