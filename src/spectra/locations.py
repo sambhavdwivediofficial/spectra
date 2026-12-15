@@ -49,3 +49,7 @@ def find_location(query: str) -> Location:
             f"Known cities: {known}. Use --lat/--lon instead for any other location."
         )
     return matches[0]
+
+def list_all_locations() -> list[Location]:
+    """Returns every bundled city, for discoverability (e.g. CLI's --list-cities)."""
+    return _load_all()

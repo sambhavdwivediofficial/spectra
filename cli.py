@@ -4,10 +4,11 @@ import argparse
 import json
 import sys
 from dataclasses import asdict
+from datetime import date
 
 from src.spectra import constants as c
 from src.spectra.estimator import TemperatureEstimate, estimate_temperature
-from src.spectra.locations import Location, find_location
+from src.spectra.locations import Location, find_location, list_all_locations
 from src.spectra.utils import celsius_to_fahrenheit, parse_clock_time_to_decimal_hour, parse_date
 
 
@@ -23,9 +24,12 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="CITY",
         help='Compare two or more bundled cities side by side, e.g. --compare "Delhi, India" "London, UK".',
     )
+    parser.add_argument(
+        "--list-cities", action="store_true", help="List every bundled city and exit (ignores all other arguments)."
+    )
     parser.add_argument("--lat", type=float, help="Latitude in decimal degrees (-90 to 90).")
     parser.add_argument("--lon", type=float, help="Longitude in decimal degrees (-180 to 180).")
-    parser.add_argument("--date", type=str, required=True, help="Target date, YYYY-MM-DD.")
+    parser.add_argument("--date", type=str, help="Target date, YYYY-MM-DD. Required unless --list-cities is used.")
     parser.add_argument("--time", type=str, default="12:00", help="Clock time, HH:MM (default 12:00).")
     parser.add_argument(
         "--local-time",
@@ -49,6 +53,22 @@ def build_parser() -> argparse.ArgumentParser:
         help="Output format: human-readable text (default) or machine-readable JSON.",
     )
     return parser
+
+
+def _parse_date_or_exit(date_str: str) -> date:
+    try:
+        return parse_date(date_str)
+    except ValueError:
+        print(f"Error: '{date_str}' is not a valid date — use YYYY-MM-DD (e.g. 2026-06-15).", file=sys.stderr)
+        sys.exit(1)
+
+
+def _parse_time_or_exit(time_str: str) -> float:
+    try:
+        return parse_clock_time_to_decimal_hour(time_str)
+    except ValueError:
+        print(f"Error: '{time_str}' is not a valid time — use 24-hour HH:MM (e.g. 17:30).", file=sys.stderr)
+        sys.exit(1)
 
 
 def _resolve_utc_hour(clock_hour: float, local_time: bool, utc_offset: float | None) -> float:
@@ -77,6 +97,14 @@ def _estimate_to_dict(
     return payload
 
 
+def print_city_list() -> None:
+    locations = list_all_locations()
+    print(f"\n{len(locations)} bundled cities (no live lookup — use --lat/--lon for anywhere else):\n")
+    for location in sorted(locations, key=lambda loc: loc.name):
+        print(f"  {location.name}, {location.country}")
+    print()
+
+
 def run_compare(city_queries: list[str], args: argparse.Namespace) -> None:
     locations: list[Location] = []
     for query in city_queries:
@@ -86,8 +114,8 @@ def run_compare(city_queries: list[str], args: argparse.Namespace) -> None:
             print(f"Error: {exc}", file=sys.stderr)
             sys.exit(1)
 
-    clock_hour = parse_clock_time_to_decimal_hour(args.time)
-    target_date = parse_date(args.date)
+    clock_hour = _parse_time_or_exit(args.time)
+    target_date = _parse_date_or_exit(args.date)
     time_label = f"{args.time} {'local' if args.local_time else 'UTC'}"
 
     rows = []
@@ -157,16 +185,16 @@ def run_single(args: argparse.Namespace) -> None:
         utc_offset = args.utc_offset
         place_label = f"({args.lat}, {args.lon})"
     else:
-        print("Error: provide --city, --compare, or both --lat and --lon.", file=sys.stderr)
+        print("Error: provide --city, --compare, --list-cities, or both --lat and --lon.", file=sys.stderr)
         sys.exit(1)
 
-    clock_hour = parse_clock_time_to_decimal_hour(args.time)
+    clock_hour = _parse_time_or_exit(args.time)
     utc_decimal_hour = _resolve_utc_hour(clock_hour, args.local_time, utc_offset)
 
     result = estimate_temperature(
         latitude_deg=latitude,
         longitude_deg=longitude,
-        target_date=parse_date(args.date),
+        target_date=_parse_date_or_exit(args.date),
         utc_decimal_hour=utc_decimal_hour,
         altitude_m=altitude,
         distance_to_coast_km=distance_to_coast,
@@ -201,6 +229,15 @@ def run_single(args: argparse.Namespace) -> None:
 
 def main() -> None:
     args = build_parser().parse_args()
+
+    if args.list_cities:
+        print_city_list()
+        return
+
+    if not args.date:
+        print("Error: --date is required (unless using --list-cities).", file=sys.stderr)
+        sys.exit(1)
+
     if args.compare:
         if len(args.compare) < 2:
             print("Error: --compare needs at least two cities.", file=sys.stderr)
