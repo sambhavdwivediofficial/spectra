@@ -42,6 +42,8 @@ def estimate_temperature(
     See docs/WHITEPAPER.md for full derivations and known limitations.
     """
     geography.validate_coordinates(latitude_deg, longitude_deg)
+    geography.validate_aridity_index(aridity_index)
+    geography.validate_altitude_m(altitude_m)
 
     n = solar.day_of_year(target_date)
     declination = solar.solar_declination_deg(n)

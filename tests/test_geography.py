@@ -5,6 +5,8 @@ from src.spectra.geography import (
     albedo_for_latitude,
     classify_latitude_band,
     continentality_index,
+    validate_aridity_index,
+    validate_altitude_m,
     validate_coordinates,
 )
 
@@ -61,3 +63,32 @@ def test_classify_latitude_band_polar():
 
 def test_classify_latitude_band_symmetric_in_sign():
     assert classify_latitude_band(50.0) == classify_latitude_band(-50.0)
+
+def test_validate_aridity_index_accepts_boundary_values():
+    validate_aridity_index(0.0)
+    validate_aridity_index(1.0)  # should not raise
+
+
+def test_validate_aridity_index_rejects_above_one():
+    with pytest.raises(ValueError):
+        validate_aridity_index(1.5)
+
+
+def test_validate_aridity_index_rejects_negative():
+    with pytest.raises(ValueError):
+        validate_aridity_index(-0.1)
+
+
+def test_validate_altitude_accepts_dead_sea_and_everest():
+    validate_altitude_m(-430.0)
+    validate_altitude_m(8849.0)  # should not raise
+
+
+def test_validate_altitude_rejects_implausibly_deep():
+    with pytest.raises(ValueError):
+        validate_altitude_m(-500000.0)
+
+
+def test_validate_altitude_rejects_implausibly_high():
+    with pytest.raises(ValueError):
+        validate_altitude_m(50000.0)

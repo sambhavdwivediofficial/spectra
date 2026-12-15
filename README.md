@@ -82,4 +82,4 @@ mypy src/ cli.py scripts/
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [`LICENSE`](LICENSE).
