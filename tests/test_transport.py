@@ -1,7 +1,7 @@
 import datetime
 
 from src.spectra.solar import day_of_year
-from src.spectra.transport import annual_mean_temperature_k_for, temperature_k_for
+from src.spectra.transport import annual_mean_temperature_k_for, run_annual_cycle, temperature_k_for
 
 
 def test_equator_warmer_than_poles_in_annual_mean():
@@ -35,3 +35,12 @@ def test_result_is_cached_and_deterministic():
     first = temperature_k_for(28.6139, n)
     second = temperature_k_for(28.6139, n)
     assert first == second
+
+def test_annual_cycle_is_computed_quickly():
+    import time
+
+    run_annual_cycle.cache_clear()
+    start = time.monotonic()
+    run_annual_cycle(0.333, 2.5)  # an eps/kappa pair unlikely to be cached already
+    elapsed = time.monotonic() - start
+    assert elapsed < 0.5, f"run_annual_cycle took {elapsed:.2f}s — check for redundant per-day recomputation"

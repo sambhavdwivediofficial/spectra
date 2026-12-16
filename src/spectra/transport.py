@@ -41,12 +41,16 @@ def run_annual_cycle(
     n_bands = len(latitudes)
     temperatures_k = [c.SEA_LEVEL_STANDARD_TEMPERATURE_K] * n_bands
 
+    absorbed_by_day = [
+        [_absorbed_for_day(latitudes[i], day, albedos[i]) for i in range(n_bands)] for day in range(1, 366)
+    ]
+
     total_days = 365 * c.EBM_SPINUP_YEARS
     final_year: list[list[float]] = [[0.0] * n_bands for _ in range(365)]
 
     for day_index in range(total_days):
         day_of_year_n = (day_index % 365) + 1
-        absorbed = [_absorbed_for_day(latitudes[i], day_of_year_n, albedos[i]) for i in range(n_bands)]
+        absorbed = absorbed_by_day[day_of_year_n - 1]
         emitted = [c.STEFAN_BOLTZMANN_W_M2_K4 * eps * (t ** 4) for t in temperatures_k]
         global_mean_k = sum(temperatures_k) / n_bands
         transport = [kappa * (global_mean_k - t) for t in temperatures_k]
