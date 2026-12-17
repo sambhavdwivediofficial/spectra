@@ -64,3 +64,7 @@ def test_invalid_utc_offset_fails_cleanly():
     )
     assert result.returncode == 1
     assert "Error:" in result.stderr
+
+def test_exact_pole_via_cli_runs_without_crashing():
+    result = run_cli("--lat", "90", "--lon", "0", "--date", "2026-06-21", "--format", "json")
+    assert result.returncode == 0

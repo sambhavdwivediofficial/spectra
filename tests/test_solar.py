@@ -32,3 +32,17 @@ def test_solar_elevation_is_maximum_near_solar_noon():
     noon_elevation = solar.solar_elevation_deg(28.6, declination, 0.0)
     morning_elevation = solar.solar_elevation_deg(28.6, declination, -60.0)
     assert noon_elevation > morning_elevation
+
+def test_exact_pole_handles_polar_day_and_night_without_crashing():
+    june_declination = solar.solar_declination_deg(172)
+    dec_declination = solar.solar_declination_deg(355)
+
+    north_pole_summer_day_length = solar.day_length_hours(90.0, june_declination)
+    north_pole_winter_day_length = solar.day_length_hours(90.0, dec_declination)
+    assert math.isclose(north_pole_summer_day_length, 24.0, abs_tol=0.01)
+    assert math.isclose(north_pole_winter_day_length, 0.0, abs_tol=0.01)
+
+    south_pole_summer_day_length = solar.day_length_hours(-90.0, dec_declination)
+    south_pole_winter_day_length = solar.day_length_hours(-90.0, june_declination)
+    assert math.isclose(south_pole_summer_day_length, 24.0, abs_tol=0.01)
+    assert math.isclose(south_pole_winter_day_length, 0.0, abs_tol=0.01)
