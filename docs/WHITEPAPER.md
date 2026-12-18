@@ -253,7 +253,7 @@ dropped the 8-city MAE from 1.54°C to 0.94°C.
 
 ## Appendix: Annual Cycles for the Full Validation Set
 
-Every city in `scripts/validate_accuracy.py`'s 26-case set, plotted as a
+Every city in `scripts/validate_accuracy.py`'s 46-case set, plotted as a
 full modelled year (`scripts/generate_plots.py`) against its known June and
 December normals. New York and Cape Town are discussed above; the rest are
 included here for transparency — most track their normals closely (Oslo,
@@ -281,3 +281,4 @@ Nairobi, Sydney).
 ![Lima annual cycle](images/annual_cycle_lima.png)
 ![Denver annual cycle](images/annual_cycle_denver.png)
 ![Ulaanbaatar annual cycle](images/annual_cycle_ulaanbaatar.png)
+![Reykjavik annual cycle](images/annual_cycle_reykjavik.png)
