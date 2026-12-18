@@ -7,6 +7,9 @@ dist/
 .venv/
 venv/
 .env
+.coverage
+.coverage.*
+htmlcov/
 zzz
 .pytest_cache/
 .mypy_cache/
