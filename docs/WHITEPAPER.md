@@ -123,13 +123,13 @@ bundled city (like distance_to_coast_km), not fetched live.
 
 ## 7c. Current Calibration and Measured Accuracy
 
-$\varepsilon = 0.36$, $\kappa = 3.5\ \text{W/m}^2\text{/K}$ (section 7),
+$\varepsilon = 0.37$, $\kappa = 3.5\ \text{W/m}^2\text{/K}$ (section 7),
 $s_{min} = 0.7$ (section 7a), and $k_{arid} = 7.0\ ^\circ\text{C}$ (section
-7b) were jointly fit (`scripts/calibrate_emissivity.py`) against a 26-case
-validation set: 13 cities, each checked in both June and December
+7b) were jointly fit (`scripts/calibrate_emissivity.py`) against a 46-case
+validation set: 23 cities, each checked in both June and December
 (`scripts/validate_accuracy.py`) — a single-season fit risks quietly
 overfitting that one season, which section 10 discusses. This configuration
-gives a **mean absolute error of 2.5°C** across all 26 cases. CLI output
+gives a **mean absolute error of 3.13°C** across all 46 cases. CLI output
 reports this figure alongside every estimate (`VALIDATED_MAE_C` in
 `constants.py`) so a bare number is never presented without its known,
 measured uncertainty.
@@ -271,3 +271,13 @@ Nairobi, Sydney).
 ![Moscow annual cycle](images/annual_cycle_moscow.png)
 ![Nairobi annual cycle](images/annual_cycle_nairobi.png)
 ![Sydney annual cycle](images/annual_cycle_sydney.png)
+![Rome annual cycle](images/annual_cycle_rome.png)
+![Beijing annual cycle](images/annual_cycle_beijing.png)
+![Chicago annual cycle](images/annual_cycle_chicago.png)
+![Riyadh annual cycle](images/annual_cycle_riyadh.png)
+![Lagos annual cycle](images/annual_cycle_lagos.png)
+![Vancouver annual cycle](images/annual_cycle_vancouver.png)
+![Buenos Aires annual cycle](images/annual_cycle_buenos_aires.png)
+![Lima annual cycle](images/annual_cycle_lima.png)
+![Denver annual cycle](images/annual_cycle_denver.png)
+![Ulaanbaatar annual cycle](images/annual_cycle_ulaanbaatar.png)
