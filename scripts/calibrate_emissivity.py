@@ -41,10 +41,10 @@ def mean_absolute_error_for(eps: float, kappa: float, ocean_scale_min: float, ar
 
 
 def main() -> None:
-    eps_values = [0.35, 0.36, 0.37]
-    kappa_values = [3.0, 3.5, 4.0]
-    scale_values = [0.6, 0.7, 0.8]
-    aridity_values = [6.0, 7.0, 8.0, 9.0, 10.0]
+    eps_values = [0.355, 0.360, 0.365, 0.370, 0.375, 0.380]
+    kappa_values = [3.0, 3.25, 3.5, 3.75, 4.0]
+    scale_values = [0.60, 0.65, 0.70, 0.75, 0.80]
+    aridity_values = [6.0, 6.5, 7.0, 7.5, 8.0, 8.5]
 
     best: tuple[float | None, float | None, float | None, float | None, float] = (
         None,
