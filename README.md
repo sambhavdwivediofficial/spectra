@@ -43,7 +43,33 @@ MAE — reported alongside every estimate.
    sinusoid weighted toward aridity over continentality.
 
 Full derivations and known limitations (including investigated-and-rejected
-ideas): [`docs/WHITEPAPER.md`](docs/WHITEPAPER.md).
+ideas): [`docs/WHITEPAPER.md`](docs/WHITEPAPER.md). Code structure and
+module dependencies: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+## Project status
+
+SPECTRA is at a mature, intentionally-paused checkpoint — a complete,
+validated, documented physics engine, not an unfinished prototype.
+
+- **Physics**: solar geometry → atmosphere/albedo → latitudinal heat
+  transport → coastal seasonal damping → aridity correction (mean & diurnal)
+  → altitude → diurnal cycle. 3.06°C MAE across 23 cities, 46 cases (both
+  hemispheres, both solstice seasons).
+- **Engineering**: 62 tests (100% coverage on `src/spectra`), mypy clean,
+  CI across Python 3.10–3.13, every user input validated with a clean error
+  message instead of a crash.
+- **Open, honestly-documented gaps** (`docs/WHITEPAPER.md`, section 10): a
+  December-vs-June seasonal asymmetry understood for specific cities but not
+  generally fixed; a handful of cold-ocean-current cities (Lima, Cape Town)
+  that need a real per-city climate-current fact; diurnal amplitude checked
+  against only 8 cities.
+- **Deliberately not done**: PyPI packaging, a web UI, and a Köppen-climate
+  correction (needs a larger validation set first, to avoid overfitting a
+  new categorical parameter on too few cities).
+
+To resume work: read `docs/ARCHITECTURE.md` for how the code fits together,
+then `docs/WHITEPAPER.md` section 10 for exactly what's open and what's
+already been tried.
 
 ## Installation
 

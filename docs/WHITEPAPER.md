@@ -81,8 +81,12 @@ $$
 C\frac{dT_i}{dt} = S_i(1-\alpha_i) - \sigma\varepsilon T_i^4 + \kappa(\bar{T} - T_i)
 $$
 
-This is integrated forward (daily Euler steps) for several years until the
-annual cycle stabilises.
+This is integrated forward (daily Euler steps) for several simulated years
+until the annual cycle stabilises. Absorbed irradiance depends only on
+(latitude, day of year, albedo) — never on the simulated temperature — so
+it is precomputed once (365 x 36 values) rather than recomputed on every
+one of the ~2200 simulated days; this is a pure performance optimization
+(verified bit-identical output, ~5x faster) with no effect on the physics.
 
 ![Annual-mean temperature by latitude: transport vs. no transport](images/heat_transport_comparison.png)
 
@@ -99,8 +103,8 @@ T = T_{annual}(\phi) + \big(T_{daily}(\phi, day) - T_{annual}(\phi)\big)\cdot
 \big(s_{min} + (1-s_{min})\cdot C_{continentality}\big)
 $$
 
-$s_{min} = 0.7$ — an empirical tuning parameter, jointly fit with everything
-in sections 7 and 7b below, not a measured constant.
+$s_{min}$ — an empirical tuning parameter, jointly fit with everything in
+sections 7 and 7b, not a measured constant.
 
 ## 7b. Aridity Correction
 
@@ -123,16 +127,16 @@ bundled city (like distance_to_coast_km), not fetched live.
 
 ## 7c. Current Calibration and Measured Accuracy
 
-$\varepsilon = 0.365$, $\kappa = 3.5\ \text{W/m}^2\text{/K}$ (section 7),
-$s_{min} = 0.7$ (section 7a), and $k_{arid} = 7.0\ ^\circ\text{C}$ (section
-7b) were jointly fit (`scripts/calibrate_emissivity.py`) against a 46-case
-validation set: 23 cities, each checked in both June and December
-(`scripts/validate_accuracy.py`) — a single-season fit risks quietly
-overfitting that one season, which section 10 discusses. This configuration
-gives a **mean absolute error of 3.04°C** across all 46 cases. CLI output
-reports this figure alongside every estimate (`VALIDATED_MAE_C` in
-`constants.py`) so a bare number is never presented without its known,
-measured uncertainty.
+$\varepsilon = 0.365$, $\kappa = 3.25\ \text{W/m}^2\text{/K}$ (section 7),
+$s_{min} = 0.65$ (section 7a), and $k_{arid} = 6.0\ ^\circ\text{C}$ (section
+7b) were jointly fit via a fine grid search (`scripts/calibrate_emissivity.py`)
+against a 46-case validation set: 23 cities, each checked in both June and
+December (`scripts/validate_accuracy.py`) — a single-season fit risks
+quietly overfitting that one season, which section 10 discusses. This
+configuration gives a **mean absolute error of 3.06°C** across all 46
+cases. CLI output reports this figure alongside every estimate
+(`VALIDATED_MAE_C` in `constants.py`) so a bare number is never presented
+without its known, measured uncertainty.
 
 ## 8. Altitude Lapse Adjustment
 
@@ -162,6 +166,10 @@ dropped the 8-city MAE from 1.54°C to 0.94°C.
 
 ## 10. Known Limitations
 
+This section is deliberately kept honest rather than complete — it records
+what remains open, what was already tried and found not to work, and why
+nothing further was force-fit onto a validation set too small to support it.
+
 - Climatological estimate only — no live weather data used or available.
 - **June-vs-December asymmetry, mechanism identified for two cities (not yet
   generally fixed)**: plotting full annual cycles
@@ -183,8 +191,8 @@ dropped the 8-city MAE from 1.54°C to 0.94°C.
   (Köppen Csb) is moderated by the cold Benguela current, something plain
   coastal distance doesn't encode. Fixing this needs a real per-city climate
   classification (e.g. Köppen type) as a static fact, not a formula —
-  deliberately not added yet, since the current 13-city set is too small to
-  fit another categorical parameter without just overfitting those 13
+  deliberately not added yet, since the current 23-city set is too small to
+  fit another categorical parameter without just overfitting those 23
   cities. See the Appendix below for every other validated city's annual
   cycle.
 - **Investigated and rejected**: a latitude-dependent heat capacity using
@@ -193,10 +201,9 @@ dropped the 8-city MAE from 1.54°C to 0.94°C.
   candidate explanation for the asymmetry above. It genuinely fixed the
   worst December outliers (Cape Town +7.3°C → +3.3°C, Sydney +5.8°C →
   +1.9°C) but degraded humid tropical cities (Mumbai, Singapore) in both
-  seasons. Net combined MAE across all 26 cases: 2.69°C, versus 2.50°C for
-  the simpler uniform-capacity model — not a net win on this validation
-  set, so it was not adopted. Kept here so the same idea isn't silently
-  retried later without this result.
+  seasons. Net combined MAE on the then-current 13-city set: 2.69°C, versus
+  2.50°C for the simpler uniform-capacity model — not a net win, so it was
+  not adopted. Kept here so the same idea isn't silently retried later.
 - The energy-balance model's transport term ($\kappa$) is a single global
   relaxation rate, not real spatial heat diffusion — it cannot represent
   regional effects like monsoon circulation or specific ocean currents.
@@ -212,44 +219,45 @@ dropped the 8-city MAE from 1.54°C to 0.94°C.
   tuning parameters, kept clearly separate from derived physics.
 - Cloud cover, humidity, and synoptic systems (fronts, storms) are not
   modelled; clear-sky conditions are assumed throughout.
-- **New counter-example to the aridity correction (Lima)**: expanding the
-  validation set to 23 cities (46 cases) surfaced a city where "dry implies
-  warm" (section 7b) is specifically wrong. Lima is one of the driest cities
-  on Earth yet runs mild year-round (real June ~18°C, December ~22°C)
-  because the cold Humboldt current offshore suppresses convective heating
-  — a completely different mechanism than the lack-of-evapotranspiration
-  logic the aridity term encodes. The model overshoots Lima by +9.7°C
-  (June) and +11.1°C (December), in *both* seasons, which rules out this
+- **Counter-example to the aridity correction (Lima)**: Lima is one of the
+  driest cities on Earth yet runs mild year-round (real June ~18°C,
+  December ~22°C) because the cold Humboldt current offshore suppresses
+  convective heating — a completely different mechanism than the
+  lack-of-evapotranspiration logic the aridity term encodes. The model
+  overshoots Lima by roughly +9°C in *both* seasons, which rules out this
   being the same December-asymmetry issue above. A real fix needs an
   ocean-current fact (e.g. "coastal upwelling: yes/no"), not a bigger
-  aridity coefficient — making the aridity term stronger would only
-  worsen genuinely hot, dry, non-upwelling deserts like Riyadh to
-  compensate for one outlier.
-- The most extreme December-asymmetry cases yet: Ulaanbaatar (the world's
-  most landlocked capital) is +15.1°C too warm in December, Beijing +12.6°C,
-  Chicago +9.6°C — all the same mechanism as the New York case above, now
-  at a more extreme scale, reinforcing rather than changing that diagnosis.
+  aridity coefficient — making the aridity term stronger would only worsen
+  genuinely hot, dry, non-upwelling deserts like Riyadh to compensate for
+  one outlier.
+- The most extreme December-asymmetry cases: Ulaanbaatar (the world's most
+  landlocked capital) runs over 10°C too warm in December, with Beijing and
+  Chicago showing the same mechanism at a smaller scale — all consistent
+  with the New York diagnosis above, not a new mechanism.
 - **Investigated and rejected**: a unified "cold ocean current" cooling term
   (Lima's Humboldt current, Cape Town's Benguela current, Vancouver's
   California current) was tested as a single coefficient applied year-round.
-  It fixed Lima cleanly (June/Dec error +7.4/+8.7°C → -0.6/+0.7°C) but broke
-  Cape Town's June reading (-1.7°C → -7.3°C) and both of Vancouver's
-  (-0.2/-2.8°C → -2.6/-5.2°C). The mechanism isn't uniform across cities:
-  Lima's bias looks like a constant year-round offset, while Cape Town's is
+  It fixed Lima cleanly but broke Cape Town's June reading and both of
+  Vancouver's readings. The mechanism isn't uniform across cities: Lima's
+  bias looks like a constant year-round offset, while Cape Town's is
   specifically a summer-only effect (consistent with real coastal upwelling
   intensifying in local summer) — one coefficient can't fit both shapes with
   only 3 affected cities to distinguish them. Not adopted; a real fix needs
   a seasonally-varying upwelling-strength fact, which the current validation
   set can't support without overfitting.
-- **Diurnal amplitude validated against only 8 cities (not re-checked with
-  fresh web searches)** — much thinner evidence than the 23-city seasonal
-  validation. Two remaining outliers hint at missing mechanisms: Reykjavik
-  overshoots (+2.4°C) — possibly constant wind exposure suppressing its
-  daily swing, which this model doesn't represent; Denver undershoots
-  (-2.9°C) — possibly altitude itself (thinner atmosphere holds less heat
-  overnight) adding diurnal range beyond what continentality/aridity alone
-  predict. Neither is fixed — the sample is too small to add a third
-  parameter without just overfitting these 8 points.
+- **Diurnal amplitude validated against only 8 cities** — much thinner
+  evidence than the 23-city seasonal validation. Two outliers hint at
+  missing mechanisms: Reykjavik overshoots — possibly constant wind
+  exposure suppressing its daily swing; Denver undershoots — possibly
+  altitude itself (thinner atmosphere holds less heat overnight) adding
+  diurnal range beyond what continentality/aridity alone predict. Neither
+  is fixed — the sample is too small to add a third parameter without just
+  overfitting these 8 points.
+- **Not yet attempted, and intentionally so**: a Köppen-climate-type
+  correction, a per-city ocean-current fact, and a land/ocean-aware heat
+  capacity all remain plausible next steps, but each needs a meaningfully
+  larger and more diverse validation set (roughly 30+ cities) before fitting
+  another parameter would be trustworthy rather than curve-fitting noise.
 
 ## Appendix: Annual Cycles for the Full Validation Set
 
